@@ -174,22 +174,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
         <label class="wide">Passwort (TOKEN)<input id="b-tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <button class="go wide">Speichern</button></div></form>
       <p class="hint" id="b-msg"></p>
-      <details class="adv"><summary>Code für den Cloudflare-Worker</summary><pre class="code" id="b-code">export default {
-  async fetch(req, env) {
-    const cors = { &quot;Access-Control-Allow-Origin&quot;: &quot;https://auroa394.github.io&quot;, &quot;Access-Control-Allow-Headers&quot;: &quot;x-token&quot;, &quot;Access-Control-Allow-Methods&quot;: &quot;GET, OPTIONS&quot; };
-    if (req.method === &quot;OPTIONS&quot;) return new Response(null, { headers: cors });
-    if (!env.TOKEN || req.headers.get(&quot;x-token&quot;) !== env.TOKEN) return new Response(&quot;forbidden&quot;, { status: 403, headers: cors });
-    const sha = async (s) =&gt; [...new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(s)))].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
-    const nonce = crypto.randomUUID().replace(/-/g, &quot;&quot;);
-    const ts = Date.now().toString();
-    const digest = await sha(nonce + ts + env.API_KEY);
-    const sign = await sha(digest + env.SECRET_KEY);
-    const r = await fetch(&quot;https://fapi.bitunix.com/api/v1/futures/position/get_pending_positions&quot;, {
-      headers: { &quot;api-key&quot;: env.API_KEY, nonce, timestamp: ts, sign, language: &quot;en-US&quot;, &quot;Content-Type&quot;: &quot;application/json&quot; }
-    });
-    return new Response(await r.text(), { status: r.status, headers: { ...cors, &quot;Content-Type&quot;: &quot;application/json&quot; } });
-  }
-};</pre><button class="btn" id="b-copy" type="button">Code kopieren</button></details></section>
+      <p class="hint">Der Worker-Code liegt in deinem GitHub-Repository bitunix-worker.</p></section>
     <section class="card"><h2>Memecoins (Solana)</h2><p class="hint" id="p-tot"></p><ul class="lst" id="p-list"></ul></section>
     <section class="card"><h2>Wallet verbinden</h2>
       <form id="pwf"><div class="row"><input id="p-wal" placeholder="Öffentliche Solana-Adresse" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Solana-Wallet-Adresse"><button class="go">Speichern</button></div>
@@ -485,8 +470,10 @@ function hlBox(){const box=$('#posbox');if(S.src!=='bn')return;const ps=ALLP().f
   box.innerHTML=ps.map(p=>{const[u,roe]=livePnl(p);return`<b class="${p.szi>0?'up':'dn'}">${esc(p.src)} ${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</b> ${fmt(Math.abs(p.szi),4)} ${esc(p.coin)} · Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · <span class="${u>=0?'up':'dn'}">${sg(u)} $ (${sg(roe,1)} %)</span>`}).join('<br>')}
 /* Bitunix über den eigenen Cloudflare-Vermittler */
 async function fetchBX(){if(!S.bx.url){BP=[];hlUI();return}
-  try{const r=await fetch(S.bx.url,{headers:{'x-token':S.bx.tok}});const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error(r.status===403?'Passwort stimmt nicht':'Antwort '+r.status)}
-    if(j.code!==0)throw new Error(j.msg||j.message||('Code '+j.code));const d=Array.isArray(j.data)?j.data:(j.data?.positionList||j.data?.list||[]);
+  try{const u=S.bx.url+(S.bx.url.includes('?')?'&':'?')+'t='+encodeURIComponent(S.bx.tok);let r;
+    try{r=await fetch(u,{cache:'no-store'})}catch(e){throw new Error('Worker nicht erreichbar ('+(e.message||e)+'). Adresse prüfen.')}
+    const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error('Antwort '+r.status+': '+txt.slice(0,80))}
+    if(j.code!==0)throw new Error(j.msg==='forbidden'?'Passwort stimmt nicht mit TOKEN bei Cloudflare überein':(j.msg||j.message||('Code '+j.code)));const d=Array.isArray(j.data)?j.data:(j.data?.positionList||j.data?.list||[]);
     BP=d.map(x=>{const q=Math.abs(+x.qty||0),sd=String(x.side||'').toUpperCase(),en=+x.avgOpenPrice||0;return{src:'Bitunix',coin:String(x.symbol||'').toUpperCase().replace(/USDT$/,'').slice(0,20),szi:(sd==='SHORT'||sd==='SELL'?-1:1)*q,entry:en,lev:+x.leverage||0,liq:+x.liqPrice>0?+x.liqPrice:0,upnl:+x.unrealizedPNL||0,roe:0,val:q*en,margin:+x.margin||0}}).filter(x=>x.szi&&x.entry);
     $('#b-msg').textContent=BP.length?'':'Keine offenen Positionen bei Bitunix.'}
   catch(e){$('#b-msg').textContent='Bitunix nicht erreichbar: '+String(e.message||e).slice(0,100)}
@@ -530,9 +517,8 @@ $('#pwf').onsubmit=e=>{e.preventDefault();const w=$('#p-wal').value.trim(),r=$('
 $('#paf').onsubmit=async e=>{e.preventDefault();const m=$('#p-ca').value.trim();if(!okMint(m)){toast('Bitte eine gültige Token-Adresse einfügen.','');return}
   if(!S.ptoks.includes(m)){S.ptoks.push(m);store.set('ptoks',S.ptoks)}$('#p-ca').value='';await pumpInfo();wl();if(PT[m])pick('pump',m);else toast('Token gefunden? Noch keine Kursdaten bei GeckoTerminal.','')};
 $('#hlf').onsubmit=e=>{e.preventDefault();const a=$('#h-adr').value.trim();if(a&&!okHL(a)){toast('Die Adresse muss mit 0x beginnen und 42 Zeichen lang sein.','');return}S.hl=a;store.set('hl',a);$('#h-msg').textContent=a?'Lade Positionen …':'';fetchHL();fetchFills()};
-$('#bxf').onsubmit=e=>{e.preventDefault();const u=$('#b-url').value.trim(),t=$('#b-tok').value.trim();if(u&&!/^https:\/\/[^\s]+$/.test(u)){toast('Die Adresse muss mit https:// beginnen.','');return}
+$('#bxf').onsubmit=e=>{e.preventDefault();const u=$('#b-url').value.trim().replace(/\/+$/,''),t=$('#b-tok').value.trim();if(u&&!/^https:\/\/[^\s]+$/.test(u)){toast('Die Adresse muss mit https:// beginnen.','');return}
   S.bx={url:u,tok:t};store.set('bx',S.bx);$('#b-msg').textContent=u?'Lade Positionen …':'';fetchBX()};
-$('#b-copy').onclick=()=>{try{navigator.clipboard.writeText($('#b-code').textContent).then(()=>toast('Code kopiert.',''),()=>toast('Kopieren wurde nicht erlaubt.',''))}catch(e){toast('Kopieren wurde nicht erlaubt.','')}};
 $('#p-en-set').onclick=()=>{const v=+$('#p-en').value;if(!(v>0)||S.src!=='pump')return;S.pentry[S.mint]=v;store.set('pentry',S.pentry);lines();pos()};
 $('#p-en-now').onclick=()=>{const b=C.at(-1);if(!b||S.src!=='pump')return;S.pentry[S.mint]=b.close;store.set('pentry',S.pentry);$('#p-en').value=+b.close.toPrecision(6);lines();pos()};
 $('#p-en-del').onclick=()=>{if(S.src!=='pump')return;delete S.pentry[S.mint];store.set('pentry',S.pentry);$('#p-en').value='';lines();pos()};
