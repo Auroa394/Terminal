@@ -63,7 +63,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <div class="seg" id="tfs" role="group" aria-label="Zeitrahmen"></div>
   <button id="indb" class="btn" type="button" aria-expanded="false" aria-controls="inds">Indikatoren <b id="indn"></b></button>
   <button id="draw" class="btn" type="button" aria-pressed="false">Linie zeichnen</button>
-  <button id="fsb" class="btn ico" type="button" aria-label="Vollbild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div class="chips" id="inds" role="group" aria-label="Indikatoren" hidden></div>
 </div>
 
@@ -73,10 +72,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .pane.main{flex:1;min-height:300px;border-top:0}
 .pane.sub{flex:none;height:125px}
 .cv{position:absolute;inset:0}
-.legend{position:absolute;z-index:3;top:8px;left:10px;font-size:12px;color:var(--mute);pointer-events:none;display:flex;gap:4px 8px;flex-wrap:wrap;right:80px}
+.legend{position:absolute;z-index:3;top:8px;left:10px;font-size:12px;color:var(--mute);pointer-events:none;display:flex;gap:4px 8px;flex-wrap:wrap;right:130px}
 .legend b{color:var(--ink);font-weight:600}.legend span{color:var(--ink)}
 .tag{position:absolute;z-index:3;top:4px;left:10px;font-size:11px;color:var(--mute);pointer-events:none}
 .drawing .pane.main{cursor:crosshair}
+.fsb{position:absolute;z-index:4;top:6px;right:86px;width:36px;min-height:36px;opacity:.85}body.fs .fsb{display:none}
 .fsx{display:none;position:absolute;z-index:4;top:6px;right:84px;padding:4px 12px;min-height:32px}
 body.fs{overflow:hidden}
 body.fs .charts{position:fixed;inset:0;z-index:30;height:auto!important;min-height:0!important}
@@ -84,7 +84,7 @@ body.fs .fsx{display:block}body.fs .legend{right:240px}
 @media(max-height:500px){body.fs .pane.sub{height:70px}}
 </style>
 <main class="charts" id="charts">
-  <div class="pane main"><div class="legend" id="legend"></div><button id="fsx" class="btn fsx" type="button">Vollbild beenden</button><div class="cv" id="c-main"></div></div>
+  <div class="pane main"><div class="legend" id="legend"></div><button id="fsx" class="btn fsx" type="button">Vollbild beenden</button><button id="fsb" class="btn ico fsb" type="button" aria-label="Vollbild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="cv" id="c-main"></div></div>
   <div class="pane sub" id="p-rsi"><span class="tag">RSI 14</span><div class="cv" id="c-rsi"></div></div>
   <div class="pane sub" id="p-macd"><span class="tag">MACD 12 · 26 · 9</span><div class="cv" id="c-macd"></div></div>
 </main>
@@ -120,8 +120,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font
  #draw{font-size:0}#draw::after{content:"Linie";font-size:13px}
  .charts{height:calc(100svh - 160px);min-height:440px}
  .pane.main{flex:1;min-height:240px}.pane.sub{height:88px}
- .legend{font-size:11px;right:70px}.legend span:not(:last-child){display:none}
- body.fs .legend{right:150px}.fsx{right:72px}
+ .legend{font-size:11px;right:130px}.legend span:not(:last-child){display:none}
+ body.fs .legend{right:170px}.fsx{right:86px}
  .side{border:0;border-top:1px solid var(--line)}
 }
 </style>
@@ -232,6 +232,8 @@ async function load(){const g=++gen;closeK();clearInterval(demoT);$('#status').t
   if(data&&data.length){S.live=true;C=data;openT()}else{S.live=false;C=demoBars(S.sym,S.tf);T[S.sym]=stats24()}
   const p=prec(C.at(-1).close),q=Math.min(p+2,8);cs.applyOptions({priceFormat:{type:'price',precision:p,minMove:10**-p}});
   [mL,mS,mH].forEach(s=>s.applyOptions({priceFormat:{type:'price',precision:q,minMove:10**-q}}));
+  const ax=d=>v=>{const r=+(+v).toFixed(d);return r%1===0?fmt(r,0):fmt(r,d)};
+  main.applyOptions({localization:{locale:'de-DE',priceFormatter:ax(p)}});rsiC.applyOptions({localization:{locale:'de-DE',priceFormatter:v=>fmt(v,1)}});macdC.applyOptions({localization:{locale:'de-DE',priceFormatter:ax(q)}});
   status();render(true);vis();lines();main.timeScale().setVisibleLogicalRange({from:C.length-160,to:C.length+6});
   head();legend(C.at(-1));wl();$('#a-px').value=+C.at(-1).close.toPrecision(6);
   if(S.live)openK(g);else startDemo(g)}
