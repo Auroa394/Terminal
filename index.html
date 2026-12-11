@@ -1761,8 +1761,8 @@ function listSave(){store.set('list',SYMS);restartT();coins2();wl()}
 
 
 /* Live-Pfeil */
-let arDir=0,arT=0,arLast=null;
-function arrowTick(px){if(arLast!=null&&px!==arLast){const d=px>arLast?1:-1;arDir=d;arT=Date.now();if(S.pflash){const h=$('#h-px');if(h){h.classList.remove('fl-up','fl-dn');void h.offsetWidth;h.classList.add(d>0?'fl-up':'fl-dn')}}}arLast=px;arSoon()}
+let arDir=0,arT=0,arLast=null,TK=[];
+function arrowTick(px){const now=Date.now();TK.push([now,px]);TK=TK.filter(x=>now-x[0]<4000);if(arLast!=null&&px!==arLast){const ref=(TK.find(x=>now-x[0]<=2500)||TK[0])[1],d=px>ref?1:px<ref?-1:(px>arLast?1:-1);arDir=d;arT=now;if(S.pflash){const h=$('#h-px');if(h){h.classList.remove('fl-up','fl-dn');void h.offsetWidth;h.classList.add(d>0?'fl-up':'fl-dn')}}}arLast=px;arSoon()}
 let arMode='';
 const CONF=['#21d49c','#f5b94a','#5ec8ff','#e879f9','#ffffff','#ff5a78'];
 function arInner(m,dir){const el=$('#tarr'),k2=m+dir;if(arMode===k2)return;arMode=k2;const n=(c,f)=>Array.from({length:c},(_,k)=>f(k)).join('');
@@ -1776,9 +1776,9 @@ function arInner(m,dir){const el=$('#tarr'),k2=m+dir;if(arMode===k2)return;arMod
   :m==='aura'?'<i></i><i></i>'
   :m==='confetti'?n(12,k=>{const a=k/12*Math.PI*2,r=18+(k%3)*8;return`<i style="--dx:${(Math.cos(a)*r).toFixed(1)}px;--dy:${(-Math.abs(Math.sin(a))*r-10).toFixed(1)}px;--r:${k*67}deg;background:${CONF[k%CONF.length]};animation-delay:${(k%4)*.12}s"></i>`})
   :'<i></i><i></i><i></i>'}
-function posArrow(){const el=$('#tarr');if(!el)return;const m=S.anim||'arrows';if(m==='off'||!S.ind.arrow||!C.length||RP){el.hidden=true;return}const b=C[C.length-1],x=main.timeScale().logicalToCoordinate(C.length-1),dir=b.close>=b.open?1:-1;arInner(m,dir);
-  const y=cs.priceToCoordinate(m==='ring'?b.close:m==='aura'?(b.high+b.low)/2:dir>0?b.high:b.low);if(m==='aura'){const yh=cs.priceToCoordinate(b.high),yl=cs.priceToCoordinate(b.low);if(yh!=null&&yl!=null)el.style.setProperty('--h',Math.max(24,yl-yh+22).toFixed(0)+'px')}if(x==null||y==null){el.hidden=true;return}const{PW,PH}=plotBox();if(x<0||x>PW||y<0||y>PH){el.hidden=true;return}
-  const mv=arDir===dir&&Date.now()-arT<3000;el.hidden=false;el.className='tarr m-'+m+' '+(dir>0?'up':'dn')+(mv?' live':' idle');const off=m==='ring'||m==='aura'?0:dir>0?-8:8;el.style.transform=`translate(${Math.round(x)}px,${Math.round(y+off)}px)`}
+function posArrow(){const el=$('#tarr');if(!el)return;const m=S.anim||'arrows';if(m==='off'||!S.ind.arrow||!C.length||RP){el.hidden=true;return}const b=C[C.length-1],x=main.timeScale().logicalToCoordinate(C.length-1),mv=Date.now()-arT<3000&&arDir!==0,dir=mv?arDir:(b.close>=b.open?1:-1);arInner(m,dir);
+  const y=cs.priceToCoordinate(m==='aura'?(b.high+b.low)/2:b.close);if(m==='aura'){const yh=cs.priceToCoordinate(b.high),yl=cs.priceToCoordinate(b.low);if(yh!=null&&yl!=null)el.style.setProperty('--h',Math.max(24,yl-yh+22).toFixed(0)+'px')}if(x==null||y==null){el.hidden=true;return}const{PW,PH}=plotBox();if(x<0||x>PW||y<0||y>PH){el.hidden=true;return}
+  el.hidden=false;el.className='tarr m-'+m+' '+(dir>0?'up':'dn')+(mv?' live':' idle');const off=m==='ring'||m==='aura'?0:dir>0?-10:10;el.style.transform=`translate(${Math.round(x)}px,${Math.round(y+off)}px)`}
 function arSoon(){requestAnimationFrame(()=>requestAnimationFrame(posArrow))}
 setInterval(()=>{if(!document.hidden)posArrow()},300);
 
