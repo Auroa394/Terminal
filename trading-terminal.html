@@ -796,8 +796,8 @@ function obSync(){const want=!$('[data-p="ob"]').hidden&&S.src==='bn'&&S.live,st
   if(!want){clearInterval(obPoll);obPoll=null;if(!$('[data-p="ob"]').hidden)$('#ob-book').innerHTML='<p class="hint">Nur für Binance-Coins mit Live-Daten.</p>';return}
   if(!obPoll)obPoll=setInterval(()=>{if($('[data-p="ob"]').hidden){obSync();return}if(Date.now()-obLast>4000)obRest()},2000);
   if(obWs)return;OB={b:[],a:[],tr:[]};obLast=0;$('#ob-h').textContent='Orderbuch · '+S.sym;$('#ob-book').innerHTML='<p class="hint">Lädt …</p>';obRest();
-  try{const base=obAlt?'wss://data-stream.binance.vision':'wss://stream.binance.com:9443',w=new WebSocket(`${base}/stream?streams=${stream}@depth20@500ms/${stream}@aggTrade`);w._s=stream;obWs=w;
-    w.onmessage=e=>{try{const m=JSON.parse(e.data),d=m.data;obLast=Date.now();if(m.stream.endsWith('depth20@500ms')){OB.b=d.bids.map(x=>[+x[0],+x[1]]);OB.a=d.asks.map(x=>[+x[0],+x[1]])}else{OB.tr.unshift({p:+d.p,q:+d.q,t:d.T,s:d.m});if(OB.tr.length>40)OB.tr.length=40}
+  try{const base=obAlt?'wss://data-stream.binance.vision':'wss://stream.binance.com:9443',w=new WebSocket(`${base}/stream?streams=${stream}@depth20/${stream}@aggTrade`);w._s=stream;obWs=w;
+    w.onmessage=e=>{try{const m=JSON.parse(e.data),d=m.data;if(m.stream.includes('@depth')){obLast=Date.now();OB.b=d.bids.map(x=>[+x[0],+x[1]]);OB.a=d.asks.map(x=>[+x[0],+x[1]])}else{OB.tr.unshift({p:+d.p,q:+d.q,t:d.T,s:d.m});if(OB.tr.length>40)OB.tr.length=40}
       if(!obQ){obQ=true;setTimeout(()=>{obQ=false;obUI()},250)}}catch(x){}};
     w.onerror=()=>{obAlt=!obAlt};
     w.onclose=()=>{if(obWs===w){obWs=null;if(!obLast)obAlt=!obAlt;setTimeout(obSync,3000)}}}catch(e){obAlt=!obAlt}}
