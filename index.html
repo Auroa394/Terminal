@@ -42,8 +42,8 @@
 <aside class="side">
   <p class="note" id="note" hidden>Demo-Daten: In der Vorschau hier sind Verbindungen zu Börsen gesperrt. Öffne die Seite über deine GitHub-Adresse, dann laufen Live-Kurse.</p>
   <div class="tabs" id="tabs" role="tablist">
-    <button type="button" role="tab" data-t="alarm" aria-selected="true">Alarme</button>
-    <button type="button" role="tab" data-t="pump" aria-selected="false">Positionen</button>
+    <button type="button" role="tab" data-t="pump" aria-selected="true">Positionen</button>
+    <button type="button" role="tab" data-t="alarm" aria-selected="false">Alarme</button>
     <button type="button" role="tab" data-t="wal" aria-selected="false">Wale</button>
     <button type="button" role="tab" data-t="mkt" aria-selected="false">Markt</button>
     <button type="button" role="tab" data-t="ob" aria-selected="false">Orderbuch</button>
@@ -53,7 +53,7 @@
     <button type="button" role="tab" data-t="set" aria-selected="false" aria-label="Einstellungen" class="gear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 
-  <div data-p="alarm" class="tp">
+  <div data-p="alarm" class="tp" hidden>
     <section class="card"><h2>Preisalarm</h2>
       <form class="row" id="af"><input id="a-px" type="number" step="any" inputmode="decimal" aria-label="Alarmpreis" placeholder="Preis"><button class="go">Setzen</button></form></section>
     <section class="card"><h2>Indikator-Alarm</h2>
@@ -64,7 +64,7 @@
       <div class="row" style="margin-top:8px"><button id="clear" class="btn" type="button">Alle Linien löschen</button></div></section>
   </div>
 
-  <div data-p="pump" class="tp" hidden>
+  <div data-p="pump" class="tp">
     <section class="card" id="p-cur" hidden><h2>Position: <span id="p-cur-n"></span></h2>
       <div class="row"><input id="p-en" type="number" step="any" inputmode="decimal" placeholder="Einstiegspreis in $" aria-label="Einstiegspreis"><button class="go" id="p-en-set" type="button">Speichern</button></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="p-en-now" type="button">Einstieg = Kurs</button><button class="btn" id="p-en-del" type="button">Einstieg löschen</button></div>
@@ -171,7 +171,7 @@
     <section class="card"><h2>📱 App auf dem Home-Bildschirm</h2><p class="hint" id="app-st" style="margin-top:0"></p>
       <p class="hint">In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“. Die App hat einen eigenen Speicher: Sichere vorher hier deine Einstellungen und füge sie in der App wieder ein.</p>
       <textarea id="bak-t" rows="3" class="bak" placeholder="Sicherungstext" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
-      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn" id="upd-c" type="button">Nach Updates suchen</button><button class="btn" id="bak-x" type="button">Einstellungen kopieren</button><button class="btn" id="bak-i" type="button">Einfügen und laden</button><button class="btn" id="app-re" type="button">Neueste Version laden</button></div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="go" id="snd" type="button">📲 An Mac oder anderes Gerät senden</button><button class="btn" id="upd-c" type="button">Nach Updates suchen</button><button class="btn" id="bak-x" type="button">Einstellungen kopieren</button><button class="btn" id="bak-i" type="button">Einfügen und laden</button><button class="btn" id="app-re" type="button">Neueste Version laden</button></div>
       <p class="hint">Der Sicherungstext enthält dein Worker-Passwort. Teile ihn mit niemandem.</p></section>
     <section class="card"><h2>🔔 Schlaue Alarme</h2><div id="al" class="alw"></div><p class="hint">Meldung mit Ton, solange das Terminal offen ist.</p></section>
     <section class="card"><h2>⚙️ Indikator-Werte</h2><div class="f" id="prm"></div><div class="row" style="margin-top:8px"><button class="btn" id="prm-r" type="button">Standardwerte</button></div></section>
@@ -505,7 +505,7 @@ body.tilt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-11.52';
+const BUILD='2026-12-11.54';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -1131,7 +1131,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 
 const rk=store.get('risk',{acc:1000,pct:1});$('#r-acc').value=rk.acc||1000;$('#r-pct').value=rk.pct||1;
 $('#h-adr').value=S.hl;$('#b-url').value=S.bx.url;$('#b-tok').value=S.bx.tok;$('#p-wal').value=S.wallet;$('#p-rpc').value=S.rpc;$('#i-type').innerHTML=Object.entries(COND).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
-tb();theme();wl();side();risk();jour();coins();pos();{const t0=store.get('tab','alarm');tab(t0==='coins'?'set':t0)}
+tb();theme();wl();side();risk();jour();coins();pos();{const t0=store.get('tab','pump');tab(t0==='coins'?'set':t0)}
 (async()=>{if(S.src==='pump'||S.wallet||S.ptoks.length)await refreshPump();load()})();
 applySkin();$('#wt-min').value=S.wtMin;$('#lq-min').value=S.lqMin;$('#bt-min').value=S.btMin;fetchWhales();setInterval(fetchWhales,3e4);fetchSTB();setInterval(fetchOpt,3e5);setInterval(fetchCBP,6e4);setInterval(fetchLZ,6e5);setInterval(()=>{if(!$('[data-p="mkt"]').hidden)smartUI()},15e3);setInterval(fetchOI,3e5);$('#j-auto').checked=S.autoJ;drawMenu();fetchFNG();setInterval(fetchFNG,18e5);setInterval(()=>{if(!$('[data-p="mkt"]').hidden)fetchScr()},6e4);autoBX();setInterval(autoBX,3e5);setInterval(fetchMK,6e4);fetchHL();fetchFills();fetchBX();setInterval(fetchHL,5000);setInterval(fetchBX,5000);setInterval(fetchFills,30000);setInterval(pumpInfo,30000);setInterval(()=>{if(S.wallet)refreshPump()},90000);
 /* ===== Kreativ-Paket: Spanne, Tilt, DNA, Spoofing, Zeitmaschine, Planer, Sessions, Divergenzen, Briefing ===== */
@@ -1656,6 +1656,24 @@ function eqUI(){const el=$('#eq');if(!el)return;$$('#eq-r [data-er]').forEach(b=
   $('#eq-s').onclick=e=>{const b=e.target.closest('[data-es]');if(!b)return;EQS=b.dataset.es;store.set('eqS',EQS);eqUI()};
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='pump'){fetchHLPF();eqUI()}if(b.dataset.t==='coach')sigUI()});
   setInterval(eqRecord,6e4);setTimeout(eqRecord,2e4);setTimeout(fetchHLPF,5000);setInterval(()=>{if(!$('[data-p="pump"]').hidden){fetchHLPF();eqUI()}},6e4);
+})();
+
+
+/* Geräte-Übertragung per Link (AirDrop) */
+(function(){
+  const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+  async function gz(str,dec){const cs=dec?new DecompressionStream('gzip'):new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(dec?str:new TextEncoder().encode(str));w.close();const buf=await new Response(cs.readable).arrayBuffer();return dec?new TextDecoder().decode(buf):new Uint8Array(buf)}
+  async function send(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tt_')&&!k.startsWith('tt_bk_')&&k!=='tt_pkList')o[k]=localStorage.getItem(k)}
+    let code;try{code='z'+b64u(await gz(JSON.stringify(o)))}catch(e){code='j'+b64u(new TextEncoder().encode(JSON.stringify(o)))}
+    const url=location.origin+location.pathname+'#imp='+code;
+    if(navigator.share){try{await navigator.share({title:'Terminal-Einstellungen',text:'Öffnen, um die Terminal-Einstellungen zu übernehmen.',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(url);toast('Link kopiert. Auf dem anderen Gerät im Browser öffnen.','')}catch(e){prompt('Diesen Link auf dem anderen Gerät öffnen:',url)}}
+  async function receive(){const h=location.hash||'';if(!h.startsWith('#imp='))return;const code=h.slice(5);history.replaceState(null,'',location.pathname);
+    try{const raw=ub64(code.slice(1)),txt=code[0]==='z'?await gz(raw,true):new TextDecoder().decode(raw),o=JSON.parse(txt),ks=Object.keys(o).filter(k=>k.startsWith('tt_')&&typeof o[k]==='string');if(!ks.length)return;
+      if(!confirm(`Einstellungen von deinem anderen Gerät übernehmen? (${ks.length} Einträge: Adressen, Worker, Journal, Indikatoren, Design)`))return;ks.forEach(k=>{try{localStorage.setItem(k,o[k])}catch(e){}});toast('Übernommen. Lade neu …','');setTimeout(()=>location.reload(),800)}
+    catch(e){toast('Der Link ist unvollständig oder beschädigt.','')}}
+  $('#snd').onclick=send;receive();
 })();
 
 })();
