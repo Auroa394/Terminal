@@ -2,7 +2,8 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Krypto Trading Terminal</title>
-<meta name="claude:search" content="Ein persönliches Krypto-Trading-Terminal mit Candlestick-Chart, Watchlist und Timeframes von 1 Minute bis 1 Tag. Indikatoren wie EMA, Bollinger-Bänder, Volumen, RSI und MACD lassen sich ein- und ausschalten, Preislinien zeichnen und Preisalarme setzen. Dazu ein Positionsgrößen-Rechner nach Risiko. Dunkles, ruhiges Terminal-Layout ähnlich TradingView oder einer Börsen-Oberfläche.">
+<meta name="claude:search" content="Ein persönliches, handyfreundliches Krypto-Trading-Terminal mit Candlestick-Chart, Watchlist und Timeframes von 1 Minute bis 1 Tag. Indikatoren wie EMA, Bollinger-Bänder, Volumen, RSI und MACD lassen sich ein- und ausschalten, Preislinien zeichnen und Preisalarme setzen. Dazu ein Positionsgrößen-Rechner nach Risiko. Dunkles, ruhiges Terminal-Layout ähnlich TradingView oder einer Börsen-Oberfläche.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Terminal"><meta name="theme-color" content="#0b111c"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB1ElEQVR42u3dvQ2CUBiG0Rdjhw09hYu4hoWTOIKTWLiGiziEA9jRSCKJyt89p7KwIo/3Gj4vVnXTBvpsXALEgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOBAH4kAciAPEgTgQB+JgTFuXYLb290v3+nE4WzmwrSAOxIE4EAeIA3EgDsSBOBAH4mCRKs8hzcwGsAONMKe1ciAOxIE4EAfiQByIA3EgDsQB4kAciANxEKfss65T6lYOxIE4QByIA3EgDsSBOBAH4kAciAPWMpX9eEr9/Q3mtB6M/0fP07F7vbvebCv4zgHiQByIA3EgDsSBOIg7pHHoyMqBOBAHmMrm6wHswDesYE5r5UAciANxIA7EgTgQB+Ig7pDGoSNxMKHeT8LkP2mwrSAOxIE4EAfiQByIA3EgDsQB4kAcxFQ2pY1qrRzYVhAH4kAciAPEgTgQB+Igbp9n0YeCrByIA3GAOPB7jh/pfeKsvw7FtgLiQByIA3EgDsRB3ARL6YeCxGGkbltBHCAOTGUz9qjWyoFtBXGAOBAH4kAciANxsCBV3bSuAlYOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsrwAk7SNUXZaj3YAAAAAElFTkSuQmCC">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +24,7 @@ button,input{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:200px minmax(0,1fr) 310px;grid-template-rows:auto auto minmax(0,1fr);height:100dvh}
 .top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 .sym{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.sym b{font-size:20px;font-weight:700}
+.sym b{font-size:20px;font-weight:700}.sym small{font-size:.7em;color:var(--mute);font-weight:500}
 #h-px{font-size:26px;font-weight:600;white-space:nowrap}
 #h-ch{font-weight:600;white-space:nowrap}
 .stats{display:flex;gap:16px;color:var(--mute);font-size:13px;flex-wrap:wrap}.stats b{color:var(--ink);font-weight:500;white-space:nowrap}
@@ -34,7 +35,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <div class="app">
 <header class="top">
-  <div class="sym"><b id="h-sym">BTC/USDT</b><span id="h-px">–</span><span id="h-ch">–</span></div>
+  <div class="sym"><b id="h-sym">BTC<small>/USDT</small></b><span id="h-px">–</span><span id="h-ch">–</span></div>
   <div class="stats"><span>24h Hoch <b id="h-hi">–</b></span><span>24h Tief <b id="h-lo">–</b></span><span>Volumen <b id="h-vol">–</b></span></div>
   <button id="status" class="pill" type="button">Verbinde …</button>
 </header>
@@ -50,7 +51,8 @@ button,input{font:inherit;color:inherit}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:none;padding:7px 11px;cursor:pointer;min-height:36px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.ico{display:inline-grid;place-items:center;padding:0;width:40px}#indn{color:var(--acc)}
 .chip,.btn{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;cursor:pointer;font-size:13px;min-height:36px}
 .chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
 .btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -59,9 +61,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <nav class="wl" id="wl" aria-label="Watchlist"></nav>
 <div class="tools">
   <div class="seg" id="tfs" role="group" aria-label="Zeitrahmen"></div>
-  <div class="chips" id="inds" role="group" aria-label="Indikatoren"></div>
+  <button id="indb" class="btn" type="button" aria-expanded="false" aria-controls="inds">Indikatoren <b id="indn"></b></button>
   <button id="draw" class="btn" type="button" aria-pressed="false">Linie zeichnen</button>
-  <button id="clear" class="btn" type="button">Linien löschen</button>
+  <button id="fsb" class="btn ico" type="button" aria-label="Vollbild"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div class="chips" id="inds" role="group" aria-label="Indikatoren" hidden></div>
 </div>
 
 <style>
@@ -74,9 +77,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .legend b{color:var(--ink);font-weight:600}.legend span{color:var(--ink)}
 .tag{position:absolute;z-index:3;top:4px;left:10px;font-size:11px;color:var(--mute);pointer-events:none}
 .drawing .pane.main{cursor:crosshair}
+.fsx{display:none;position:absolute;z-index:4;top:6px;right:84px;padding:4px 12px;min-height:32px}
+body.fs{overflow:hidden}
+body.fs .charts{position:fixed;inset:0;z-index:30;height:auto!important;min-height:0!important}
+body.fs .fsx{display:block}body.fs .legend{right:240px}
+@media(max-height:500px){body.fs .pane.sub{height:70px}}
 </style>
 <main class="charts" id="charts">
-  <div class="pane main"><div class="legend" id="legend"></div><div class="cv" id="c-main"></div></div>
+  <div class="pane main"><div class="legend" id="legend"></div><button id="fsx" class="btn fsx" type="button">Vollbild beenden</button><div class="cv" id="c-main"></div></div>
   <div class="pane sub" id="p-rsi"><span class="tag">RSI 14</span><div class="cv" id="c-rsi"></div></div>
   <div class="pane sub" id="p-macd"><span class="tag">MACD 12 · 26 · 9</span><div class="cv" id="c-macd"></div></div>
 </main>
@@ -99,11 +107,22 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font
 @keyframes pop{from{transform:translateY(10px);opacity:0}}
 @media(max-width:960px){
  .app{display:block;height:auto}
- .wl{display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);gap:4px}
- .wr{flex:none;width:auto;min-width:120px}
- .pane.main{height:56vh;flex:none}.pane.sub{height:110px}
+ .top{padding:8px 12px;gap:2px 10px}
+ .sym{gap:8px;flex:1}.sym b{font-size:16px}#h-px{font-size:20px}#h-ch{font-size:14px}
+ .stats{order:3;width:100%;font-size:12px;gap:12px}
+ .pill{padding:3px 10px;min-height:30px;font-size:12px}.pill .long{display:none}
+ .wl{display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);gap:2px;padding:4px}
+ .wr{flex:none;width:auto;min-height:40px;padding:5px 10px;display:flex;gap:8px;align-items:baseline;font-size:14px}
+ .wr small,.wr span{display:none}.wr em{font-size:12px}
+ .tools{flex-wrap:wrap;gap:6px;padding:6px 8px}
+ .seg button{padding:6px 8px;min-height:34px;font-size:14px}
+ .tools>.btn{padding:6px 10px;min-height:34px}
+ #draw{font-size:0}#draw::after{content:"Linie";font-size:13px}
+ .charts{height:calc(100svh - 160px);min-height:440px}
+ .pane.main{flex:1;min-height:240px}.pane.sub{height:88px}
+ .legend{font-size:11px;right:70px}.legend span:not(:last-child){display:none}
+ body.fs .legend{right:150px}.fsx{right:72px}
  .side{border:0;border-top:1px solid var(--line)}
- .pill{margin-left:0}
 }
 </style>
 <aside class="side">
@@ -127,6 +146,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font
   <section class="card">
     <h2>Gezeichnete Linien</h2>
     <ul class="lst" id="l-list"></ul>
+    <div class="row" style="margin-top:8px"><button id="clear" class="btn" type="button">Alle Linien löschen</button></div>
   </section>
 </aside>
 </div>
@@ -232,9 +252,9 @@ function startDemo(g){SYMS.forEach(s=>{if(!T[s]){const c=BASE[s]*(.95+Math.rando
     SYMS.forEach(x=>{if(x!==S.sym)T[x].c*=1+(Math.random()-.5)*.002});queueWL()},1000)}
 
 /* Oberfläche */
-function status(){const el=$('#status');el.className='pill '+(S.live?'live':'demo');el.textContent=S.live?'Live · Binance':'Demo-Daten · Live versuchen';$('#note').hidden=!!S.live}
+function status(){const el=$('#status');el.className='pill '+(S.live?'live':'demo');el.innerHTML=S.live?'Live<span class="long"> · Binance</span>':'Demo<span class="long">-Daten · Live versuchen</span>';$('#note').hidden=!!S.live}
 function head(){const b=C.at(-1);if(!b)return;const t=(S.live&&T[S.sym])||stats24(),ch=(b.close-t.o)/t.o*100;
-  $('#h-sym').textContent=S.sym+'/USDT';$('#h-px').textContent=fmt(b.close);
+  $('#h-sym').innerHTML=S.sym+'<small>/USDT</small>';$('#h-px').textContent=fmt(b.close);
   const e=$('#h-ch');e.textContent=(ch>=0?'+':'')+ch.toFixed(2).replace('.',',')+' %';e.className=ch>=0?'up':'dn';
   $('#h-px').className=b.close>=b.open?'up':'dn';$('#h-hi').textContent=fmt(Math.max(t.h,b.high));$('#h-lo').textContent=fmt(Math.min(t.l,b.low));$('#h-vol').textContent=big(t.q)+' USDT';
   document.title=`${S.sym} ${fmt(b.close)} · Terminal`}
@@ -243,7 +263,7 @@ function legend(b){if(!b)return;const p=prec(b.close),ch=(b.close-b.open)/b.open
 function wl(){$('#wl').innerHTML=SYMS.map(s=>{const t=T[s],ch=t?(t.c-t.o)/t.o*100:null;
   return`<button class="wr${s===S.sym?' on':''}" data-s="${s}" type="button"><b>${s} <small>/USDT</small></b><span>${t?fmt(s===S.sym&&C.length?C.at(-1).close:t.c):'–'}</span><em class="${ch==null?'':ch>=0?'up':'dn'}">${ch==null?'':(ch>=0?'+':'')+ch.toFixed(2).replace('.',',')+' %'}</em></button>`}).join('')}
 function queueWL(){if(wlQ)return;wlQ=true;requestAnimationFrame(()=>{wlQ=false;wl();head()})}
-function tb(){$('#tfs').innerHTML=TFS.map(([t])=>`<button type="button" data-tf="${t}" aria-pressed="${t===S.tf}">${t}</button>`).join('');
+function tb(){$('#indn').textContent=IND.filter(([k])=>S.ind[k]).length;$('#tfs').innerHTML=TFS.map(([t])=>`<button type="button" data-tf="${t}" aria-pressed="${t===S.tf}">${t}</button>`).join('');
   $('#inds').innerHTML=IND.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!S.ind[k]}">${n}</button>`).join('')}
 function lines(){PL.forEach(l=>cs.removePriceLine(l));PL=[];const p=PAL();
   (S.lines[S.sym]||[]).forEach(v=>PL.push(cs.createPriceLine({price:v,color:p.e50,lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'Linie'})));
@@ -266,6 +286,10 @@ $('#inds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.ind[b
 $('#wl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===S.sym)return;S.sym=b.dataset.s;store.set('sym',S.sym);risk();load()};
 const drawBtn=()=>{$('#draw').setAttribute('aria-pressed',S.draw);$('#charts').classList.toggle('drawing',S.draw)};
 $('#draw').onclick=()=>{S.draw=!S.draw;drawBtn()};
+$('#indb').onclick=()=>{const o=$('#inds').hidden;$('#inds').hidden=!o;$('#indb').setAttribute('aria-expanded',o)};
+const fs=on=>{document.body.classList.toggle('fs',on);requestAnimationFrame(sync)};
+$('#fsb').onclick=()=>fs(true);$('#fsx').onclick=()=>fs(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fs(false)});
 $('#clear').onclick=()=>{S.lines[S.sym]=[];store.set('lines',S.lines);lines()};
 $('#status').onclick=()=>{if(!S.live){S.live=null;load()}};
 main.subscribeClick(e=>{if(!S.draw||!e.point)return;const v=cs.coordinateToPrice(e.point.y);if(v==null)return;(S.lines[S.sym]=S.lines[S.sym]||[]).push(+(+v).toPrecision(6));store.set('lines',S.lines);S.draw=false;drawBtn();lines()});
