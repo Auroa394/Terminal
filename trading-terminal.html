@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Krypto Trading Terminal</title>
-<meta name="claude:search" content="Ein persönliches, handyfreundliches Krypto-Trading-Terminal mit Pump.fun-Positionen, Trade-Journal und Candlestick-Chart, Watchlist und Timeframes von 1 Minute bis 1 Tag. Indikatoren wie EMA, Bollinger-Bänder, Volumen, RSI und MACD lassen sich ein- und ausschalten, Preislinien zeichnen und Preisalarme setzen. Dazu ein Positionsgrößen-Rechner nach Risiko. Dunkles, ruhiges Terminal-Layout ähnlich TradingView oder einer Börsen-Oberfläche.">
+<meta name="claude:search" content="Ein persönliches, handyfreundliches Krypto-Trading-Terminal mit Perps- und Pump.fun-Positionen, Trade-Journal und Candlestick-Chart, Watchlist und Timeframes von 1 Minute bis 1 Tag. Indikatoren wie EMA, Bollinger-Bänder, Volumen, RSI und MACD lassen sich ein- und ausschalten, Preislinien zeichnen und Preisalarme setzen. Dazu ein Positionsgrößen-Rechner nach Risiko. Dunkles, ruhiges Terminal-Layout ähnlich TradingView oder einer Börsen-Oberfläche.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Terminal"><meta name="theme-color" content="#0b111c"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB1ElEQVR42u3dvQ2CUBiG0Rdjhw09hYu4hoWTOIKTWLiGiziEA9jRSCKJyt89p7KwIo/3Gj4vVnXTBvpsXALEgTgQB+JAHIgDcSAOxIE4QByIA3EgDsSBOBAH4kAciAPEgTgQB+JgTFuXYLb290v3+nE4WzmwrSAOxIE4EAeIA3EgDsSBOBAH4mCRKs8hzcwGsAONMKe1ciAOxIE4EAfiQByIA3EgDsQB4kAciANxEKfss65T6lYOxIE4QByIA3EgDsSBOBAH4kAciAPWMpX9eEr9/Q3mtB6M/0fP07F7vbvebCv4zgHiQByIA3EgDsSBOIg7pHHoyMqBOBAHmMrm6wHswDesYE5r5UAciANxIA7EgTgQB+Ig7pDGoSNxMKHeT8LkP2mwrSAOxIE4EAfiQByIA3EgDsQB4kAcxFQ2pY1qrRzYVhAH4kAciAPEgTgQB+Igbp9n0YeCrByIA3GAOPB7jh/pfeKsvw7FtgLiQByIA3EgDsRB3ARL6YeCxGGkbltBHCAOTGUz9qjWyoFtBXGAOBAH4kAciANxsCBV3bSuAlYOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsrwAk7SNUXZaj3YAAAAAElFTkSuQmCC">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -164,7 +164,10 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
       <div class="row"><input id="p-en" type="number" step="any" inputmode="decimal" placeholder="Einstiegspreis in $" aria-label="Einstiegspreis"><button class="go" id="p-en-set" type="button">Speichern</button></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="p-en-now" type="button">Einstieg = Kurs</button><button class="btn" id="p-en-del" type="button">Einstieg löschen</button></div>
       <p class="hint">Den Einstiegspreis siehst du auf Pump.fun bei deinen Trades. Er erscheint als violette Linie im Chart.</p></section>
-    <section class="card"><h2>Deine Pump.fun-Tokens</h2><p class="hint" id="p-tot"></p><ul class="lst" id="p-list"></ul></section>
+    <section class="card"><h2>Perps (Hyperliquid)</h2><p class="hint" id="h-tot"></p><ul class="lst" id="h-list"></ul>
+      <form id="hlf" style="margin-top:10px"><div class="row"><input id="h-adr" placeholder="0x… Adresse deines Perps-Kontos" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hyperliquid-Adresse"><button class="go">Speichern</button></div></form>
+      <p class="hint" id="h-msg"></p><p class="hint">Pump.fun-Perps laufen über Hyperliquid. Die öffentliche 0x-Adresse reicht, es braucht keinen Schlüssel.</p></section>
+    <section class="card"><h2>Memecoins (Solana)</h2><p class="hint" id="p-tot"></p><ul class="lst" id="p-list"></ul></section>
     <section class="card"><h2>Wallet verbinden</h2>
       <form id="pwf"><div class="row"><input id="p-wal" placeholder="Öffentliche Solana-Adresse" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Solana-Wallet-Adresse"><button class="go">Speichern</button></div>
         <details class="adv"><summary>Eigener RPC (optional)</summary><input id="p-rpc" placeholder="https://mainnet.helius-rpc.com/?api-key=…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="RPC-Adresse"></details></form>
@@ -231,10 +234,10 @@ let SYMS=store.get('list',DEF).filter(okSym);if(!SYMS.length)SYMS=DEF.slice();
 const sel=store.get('sel',{src:'bn',sym:store.get('sym','BTC')});
 const S={src:sel.src==='pump'&&okMint(sel.mint)?'pump':'bn',sym:okSym(sel.sym)?sel.sym:'BTC',mint:okMint(sel.mint)?sel.mint:null,tf:store.get('tf','1h'),
   ind:Object.assign({ema20:true,ema50:true,ema200:false,bb:false,vol:true,rsi:true,macd:true},store.get('ind',{})),lines:store.get('lines',{}),alerts:store.get('alerts',[]),
-  ialerts:store.get('ialerts',[]),trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),
+  ialerts:store.get('ialerts',[]),trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),
   live:null,draw:false,hover:false};
 if(!TFSEC[S.tf])S.tf='1h';if(S.src==='bn'&&!SYMS.includes(S.sym))S.sym=SYMS[0];
-let C=[],I={},T={},PT={},H={},IST={},RK=null,gen=0,kws=null,tws=null,demoT=null,pollT=null,demoN=0,PL=[],wlQ=false,AC=null,listLoaded=false;
+let HP=[],HA=0,C=[],I={},T={},PT={},H={},IST={},RK=null,gen=0,kws=null,tws=null,demoT=null,pollT=null,demoN=0,PL=[],wlQ=false,AC=null,listLoaded=false;
 const key=()=>S.src==='pump'?'p:'+S.mint:S.sym;
 const label=k=>k.startsWith('p:')?(PT[k.slice(2)]?.sym||k.slice(2,6)+'…'):k;
 const curName=()=>S.src==='pump'?(PT[S.mint]?.sym||S.mint.slice(0,4)+'…'):S.sym;
@@ -305,6 +308,7 @@ function stats24(){const b=C.at(-1);if(!b)return null;const w=C.filter(x=>x.time
 /* Pump.fun über GeckoTerminal und Solana */
 const GT='https://api.geckoterminal.com/api/v2';
 const GTF={'1m':['minute',1],'5m':['minute',5],'15m':['minute',15],'1h':['hour',1],'4h':['hour',4],'1d':['day',1]};
+const STABLE=['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'];let WN=0;
 const TOKP=['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
 async function gt(path){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(GT+path,{headers:{accept:'application/json'},signal:ac.signal});if(!r.ok)throw new Error('GT '+r.status);return await r.json()}finally{clearTimeout(to)}}
 async function pumpInfo(){const ms=pumpMints();for(let i=0;i<ms.length;i+=30){try{
@@ -317,10 +321,12 @@ async function pumpInfo(){const ms=pumpMints();for(let i=0;i<ms.length;i+=30){tr
 async function loadWallet(){if(!S.wallet){H={};return}const url=S.rpc||'https://api.mainnet-beta.solana.com',nh={};
   for(const pid of TOKP){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getTokenAccountsByOwner',params:[S.wallet,{programId:pid},{encoding:'jsonParsed'}]})});
     if(!r.ok)throw new Error('RPC '+r.status);const j=await r.json();if(j.error)throw new Error('RPC');
-    (j.result?.value||[]).forEach(v=>{const i=v.account?.data?.parsed?.info,q=+(i?.tokenAmount?.uiAmount)||0;if(i&&q>0&&okMint(i.mint)&&/pump$/.test(i.mint))nh[i.mint]=(nh[i.mint]||0)+q})}
-  H=nh}
+    (j.result?.value||[]).forEach(v=>{const i=v.account?.data?.parsed?.info,q=+(i?.tokenAmount?.uiAmount)||0;if(i&&q>0&&okMint(i.mint)&&!STABLE.includes(i.mint))nh[i.mint]=(nh[i.mint]||0)+q})}
+  H=nh;WN=Object.keys(nh).length}
 async function refreshPump(){let msg='';
-  if(S.wallet){try{await loadWallet();const n=Object.keys(H).length;msg=n?`${n} Pump.fun-Token in deiner Wallet gefunden.`:'Keine Pump.fun-Tokens in dieser Wallet gefunden.'}
+  if(S.wallet){try{await loadWallet();await pumpInfo();
+      Object.keys(H).forEach(m=>{const p=PT[m];if(!S.ptoks.includes(m)&&(!p||p.price*H[m]<.5))delete H[m]});const n=Object.keys(H).length;
+      msg=!WN?'Diese Wallet hält gerade keine Tokens. Ist es die Wallet, mit der du auf Pump.fun handelst?':n?`${n} Token mit Wert in deiner Wallet gefunden (von ${WN} insgesamt).`:`${WN} Token in der Wallet, aber keiner mit mehr als 0,50 $ Wert.`}
     catch(e){msg='Wallet konnte nicht gelesen werden. Trag unter „Eigener RPC“ einen kostenlosen RPC ein, zum Beispiel von helius.dev.'}}
   $('#p-msg').textContent=msg;await pumpInfo();wl();pos()}
 async function fetchGT(m,tf,lim=1000){let p=PT[m];if(!p||!p.pool){await pumpInfo();p=PT[m]}if(!p||!p.pool)return null;const[u,a]=GTF[tf];
@@ -341,7 +347,7 @@ async function load(){const g=++gen;closeK();clearInterval(demoT);clearInterval(
   if(S.src==='pump')pollT=setInterval(async()=>{if(g!==gen)return;try{(await fetchGT(S.mint,S.tf,3)||[]).forEach(onBar)}catch(e){}},15000);
   else if(S.live)openK(g);else startDemo(g)}
 function onBar(b){const l=C.at(-1);if(!l)return;if(b.time===l.time)C[C.length-1]=b;else if(b.time>l.time)C.push(b);else return;
-  render(false);checkInd();if(S.src==='bn'&&!S.live)T[S.sym]=stats24();head();if(!S.hover)legend(b);checkAlerts(key(),b.close);if(S.src==='pump')pos()}
+  render(false);checkInd();if(S.src==='bn'&&!S.live)T[S.sym]=stats24();head();if(!S.hover)legend(b);checkAlerts(key(),b.close);if(S.src==='pump')pos();else hlBox()}
 function openK(g){try{const ws=new WebSocket(`wss://stream.binance.com:9443/ws/${S.sym.toLowerCase()}usdt@kline_${S.tf}`);kws=ws;
   ws.onmessage=e=>{if(g!==gen)return;try{const k=JSON.parse(e.data).k;onBar({time:k.t/1000-TZ,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v})}catch(x){}};
   ws.onclose=()=>{if(g===gen&&kws===ws)setTimeout(()=>{if(g===gen)load()},3000)}}catch(e){}}
@@ -376,6 +382,7 @@ function tb(){$('#indn').textContent=IND.filter(([k])=>S.ind[k]).length;$('#tfs'
 function lines(){PL.forEach(l=>cs.removePriceLine(l));PL=[];const p=PAL(),k=key();
   (S.lines[k]||[]).forEach(v=>PL.push(cs.createPriceLine({price:v,color:p.e50,lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'Linie'})));
   S.alerts.filter(a=>a.sym===k).forEach(a=>PL.push(cs.createPriceLine({price:a.price,color:p.e20,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Alarm'})));
+  if(S.src==='bn'){const h=HP.find(x=>x.coin===S.sym);if(h){PL.push(cs.createPriceLine({price:h.entry,color:p.e200,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Einstieg'}));if(h.liq>0)PL.push(cs.createPriceLine({price:h.liq,color:p.dn,lineWidth:2,lineStyle:1,axisLabelVisible:true,title:'Liquidation'}))}}
   const en=S.src==='pump'?+S.pentry[S.mint]:0;if(en>0)PL.push(cs.createPriceLine({price:en,color:p.e200,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Einstieg'}));side()}
 function side(){const k=key(),ls=S.lines[k]||[];
   $('#l-list').innerHTML=ls.length?ls.map((v,i)=>`<li><span>${esc(label(k))} · ${fmt(v)}</span><button class="x" type="button" data-dl="${i}" aria-label="Linie löschen">×</button></li>`).join(''):'<li class="mute">Noch keine. „Linie“ antippen, dann in den Chart tippen.</li>';
@@ -420,11 +427,25 @@ function pos(){const pm=pumpMints();let tot=0,tp=0;
     return`<li class="jt"><button class="pl" type="button" data-m="${esc(m)}"><b>${esc(p?.sym||m.slice(0,6)+'…')}</b> <small class="mute">${esc(p?.name||'')}</small><br><small class="mute">${q?fmt(q,q>=1000?0:2)+' Stk · '+fmt(v,2)+' $':'nur beobachtet'}</small></button><div class="jr">${pc!=null?`<b class="${pc>=0?'up':'dn'}">${sg(pc)} %</b>${pl!=null?`<br><small>${sg(pl)} $</small>`:''}`:'<small class="mute">kein Einstieg</small>'}</div>${S.ptoks.includes(m)?`<button class="x" type="button" data-dp="${esc(m)}" aria-label="Token entfernen">×</button>`:''}</li>`}).join('')||'<li class="mute">Noch keine Tokens. Wallet-Adresse eintragen oder eine Token-Adresse hinzufügen.</li>';
   $('#p-tot').textContent=pm.length?`Wert ${fmt(tot,2)} $${tp?' · offen '+sg(tp)+' $':''}`:'';
   const pump=S.src==='pump',box=$('#posbox');$('#p-cur').hidden=!pump;
-  if(!pump){box.hidden=true;return}
+  if(!pump){hlBox();return}
   const m=S.mint,q=H[m]||0,px=C.length?C.at(-1).close:(PT[m]?.price||0),en=+S.pentry[m]||0;$('#p-cur-n').textContent=curName();
   if(document.activeElement!==$('#p-en'))$('#p-en').value=en||'';
   if(!q&&!en){box.hidden=true;return}box.hidden=false;const pc=en?(px/en-1)*100:null;
   box.innerHTML=`<b>Position</b> ${q?fmt(q,q>=1000?0:2)+' Stk · '+fmt(q*px,2)+' $':''}${pc!=null?` · <span class="${pc>=0?'up':'dn'}">${sg(pc)} %${q?' ('+sg((px-en)*q)+' $)':''}</span>`:''}`}
+/* Hyperliquid-Perps */
+const okHL=s=>/^0x[a-fA-F0-9]{40}$/.test(s);
+async function fetchHL(){if(!S.hl){HP=[];HA=0;hlUI();return}
+  try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'clearinghouseState',user:S.hl})});if(!r.ok)throw 0;const j=await r.json();
+    HP=(j.assetPositions||[]).map(a=>a.position).filter(x=>x&&+x.szi).map(x=>({coin:String(x.coin).slice(0,20),szi:+x.szi,entry:+x.entryPx||0,lev:+(x.leverage?.value)||0,liq:+x.liquidationPx||0,upnl:+x.unrealizedPnl||0,roe:(+x.returnOnEquity||0)*100,val:+x.positionValue||0,margin:+x.marginUsed||0}));
+    HA=+(j.marginSummary?.accountValue)||0;$('#h-msg').textContent=HP.length?'':'Keine offenen Positionen auf diesem Konto.'}
+  catch(e){$('#h-msg').textContent='Hyperliquid konnte gerade nicht abgefragt werden.'}
+  hlUI();lines();hlBox()}
+const livePnl=p=>{const live=S.live&&S.src==='bn'&&p.coin===S.sym&&C.length,u=live?(C.at(-1).close-p.entry)*p.szi:p.upnl;return[u,p.margin?u/p.margin*100:p.roe]};
+function hlUI(){$('#h-list').innerHTML=HP.map(p=>{const[u,roe]=livePnl(p),ok=SYMS.includes(p.coin);
+  return`<li class="jt"><button class="pl" type="button"${ok?` data-s="${esc(p.coin)}"`:''}><b>${esc(p.coin)}</b> <span class="${p.szi>0?'up':'dn'}">${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</span><br><small class="mute">Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · ${fmt(p.val,2)} $</small></button><div class="jr"><b class="${u>=0?'up':'dn'}">${sg(u)} $</b><br><small>${sg(roe,1)} %</small></div></li>`}).join('')||(S.hl?'<li class="mute">Keine offenen Positionen.</li>':'<li class="mute">Trag unten die 0x-Adresse deines Perps-Kontos ein.</li>');
+  $('#h-tot').textContent=S.hl&&HA?`Kontowert ${fmt(HA,2)} $`:''}
+function hlBox(){const box=$('#posbox');if(S.src!=='bn')return;const p=HP.find(x=>x.coin===S.sym);if(!p||!C.length){box.hidden=true;return}const[u,roe]=livePnl(p);box.hidden=false;
+  box.innerHTML=`<b class="${p.szi>0?'up':'dn'}">${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</b> ${fmt(Math.abs(p.szi),4)} ${esc(p.coin)} · Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · <span class="${u>=0?'up':'dn'}">${sg(u)} $ (${sg(roe,1)} %)</span>`}
 function pick(src,v){if(src==='pump'){S.src='pump';S.mint=v}else{S.src='bn';S.sym=v}saveSel();risk();load()}
 
 /* Ereignisse */
@@ -463,11 +484,13 @@ $('#pwf').onsubmit=e=>{e.preventDefault();const w=$('#p-wal').value.trim(),r=$('
   S.wallet=w;S.rpc=r;store.set('wallet',w);store.set('rpc',r);if(!w)H={};$('#p-msg').textContent=w?'Lese Wallet …':'';refreshPump()};
 $('#paf').onsubmit=async e=>{e.preventDefault();const m=$('#p-ca').value.trim();if(!okMint(m)){toast('Bitte eine gültige Token-Adresse einfügen.','');return}
   if(!S.ptoks.includes(m)){S.ptoks.push(m);store.set('ptoks',S.ptoks)}$('#p-ca').value='';await pumpInfo();wl();if(PT[m])pick('pump',m);else toast('Token gefunden? Noch keine Kursdaten bei GeckoTerminal.','')};
+$('#hlf').onsubmit=e=>{e.preventDefault();const a=$('#h-adr').value.trim();if(a&&!okHL(a)){toast('Die Adresse muss mit 0x beginnen und 42 Zeichen lang sein.','');return}S.hl=a;store.set('hl',a);$('#h-msg').textContent=a?'Lade Positionen …':'';fetchHL()};
 $('#p-en-set').onclick=()=>{const v=+$('#p-en').value;if(!(v>0)||S.src!=='pump')return;S.pentry[S.mint]=v;store.set('pentry',S.pentry);lines();pos()};
 $('#p-en-now').onclick=()=>{const b=C.at(-1);if(!b||S.src!=='pump')return;S.pentry[S.mint]=b.close;store.set('pentry',S.pentry);$('#p-en').value=+b.close.toPrecision(6);lines();pos()};
 $('#p-en-del').onclick=()=>{if(S.src!=='pump')return;delete S.pentry[S.mint];store.set('pentry',S.pentry);$('#p-en').value='';lines();pos()};
 document.addEventListener('click',e=>{const g=a=>e.target.closest('['+a+']'),s=g('data-s'),m=g('data-m'),l=g('data-dl'),a=g('data-da'),i=g('data-di'),j=g('data-dj'),c=g('data-dc'),p=g('data-dp');
   if(s&&!(S.src==='bn'&&s.dataset.s===S.sym))pick('bn',s.dataset.s);
+  if(s&&s.classList.contains('pl'))window.scrollTo({top:0,behavior:'smooth'});
   if(m&&!(S.src==='pump'&&m.dataset.m===S.mint)){pick('pump',m.dataset.m);if(m.classList.contains('pl'))window.scrollTo({top:0,behavior:'smooth'})}
   if(l){const k=key();(S.lines[k]||[]).splice(+l.dataset.dl,1);store.set('lines',S.lines);lines()}
   if(a){S.alerts=S.alerts.filter(x=>String(x.id)!==a.dataset.da);store.set('alerts',S.alerts);lines()}
@@ -480,10 +503,10 @@ new MutationObserver(theme).observe(document.documentElement,{attributes:true,at
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 
 const rk=store.get('risk',{acc:1000,pct:1});$('#r-acc').value=rk.acc||1000;$('#r-pct').value=rk.pct||1;
-$('#p-wal').value=S.wallet;$('#p-rpc').value=S.rpc;$('#i-type').innerHTML=Object.entries(COND).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+$('#h-adr').value=S.hl;$('#p-wal').value=S.wallet;$('#p-rpc').value=S.rpc;$('#i-type').innerHTML=Object.entries(COND).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
 tb();theme();wl();side();risk();jour();coins();pos();tab(store.get('tab','alarm'));
 (async()=>{if(S.src==='pump'||S.wallet||S.ptoks.length)await refreshPump();load()})();
-setInterval(pumpInfo,30000);setInterval(()=>{if(S.wallet)refreshPump()},90000);
+fetchHL();setInterval(fetchHL,10000);setInterval(pumpInfo,30000);setInterval(()=>{if(S.wallet)refreshPump()},90000);
 })();
 </script>
 </body></html>
