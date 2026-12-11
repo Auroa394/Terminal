@@ -65,19 +65,18 @@
   </div>
 
   <div data-p="pump" class="tp">
+    <section class="card"><h2>Pump.fun Perps</h2><p class="hint" id="h-tot"></p><ul class="lst" id="h-list"></ul><p class="hint" id="h-msg"></p></section>
+    <section class="card"><h2>Bitunix</h2><ul class="lst" id="b-list"></ul><p class="hint" id="b-msg"></p></section>
+    <section class="card hero" id="pnl-hero" hidden></section>
     <section class="card" id="p-cur" hidden><h2>Position: <span id="p-cur-n"></span></h2>
       <div class="row"><input id="p-en" type="number" step="any" inputmode="decimal" placeholder="Einstiegspreis in $" aria-label="Einstiegspreis"><button class="go" id="p-en-set" type="button">Speichern</button></div>
       <div class="row" style="margin-top:8px"><button class="btn" id="p-en-now" type="button">Einstieg = Kurs</button><button class="btn" id="p-en-del" type="button">Einstieg löschen</button></div>
       <p class="hint">Den Einstiegspreis siehst du auf Pump.fun bei deinen Trades. Er erscheint als violette Linie im Chart.</p></section>
     <section class="card hero" id="bal" hidden></section>
     <section class="card" id="eqc"><h2>📈 Kontoverlauf</h2><div class="row" style="flex-wrap:wrap;gap:6px"><div class="seg" id="eq-s"><button type="button" data-es="pf">Pump.fun</button><button type="button" data-es="all">Alle Konten</button></div><div class="seg" id="eq-r"><button type="button" data-er="1T">1T</button><button type="button" data-er="1W">1W</button><button type="button" data-er="1M">1M</button><button type="button" data-er="Alles">Alles</button></div></div><div id="eq" style="margin-top:10px"></div></section>
-    <section class="card hero" id="pnl-hero" hidden></section>
-    <section class="card"><h2>Pump.fun Perps</h2><p class="hint" id="h-tot"></p><ul class="lst" id="h-list"></ul><p class="hint" id="h-msg"></p></section>
-    <section class="card"><h2>Bitunix</h2><ul class="lst" id="b-list"></ul><p class="hint" id="b-msg"></p></section>
     <section class="card"><h2>Memecoins (Solana)</h2><p class="hint" id="p-tot"></p><ul class="lst" id="p-list"></ul><p class="hint" id="p-msg"></p></section>
     <p class="hint">Konten verbindest du über das Zahnrad.</p>
   </div>
-
   <div data-p="wal" class="tp" hidden>
     <section class="card"><h2>🐋 Profi-Konsens · Top 50 <button class="btn sm" id="pk-re" type="button">↻</button></h2><div id="pk"><p class="hint">Lade die Top-Trader …</p></div></section>
     <section class="card"><h2>Wal-Watchlist · Hyperliquid</h2><div id="w-list"><p class="hint">Noch keine Wale. Trag unten eine 0x-Adresse ein.</p></div>
@@ -505,7 +504,7 @@ body.tilt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-11.54';
+const BUILD='2026-12-11.56';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -1637,16 +1636,16 @@ function mcClose(){MC.on=false;clearInterval(MC.t);$('#multi').hidden=true;docum
 let EQR=store.get('eqR','1W'),EQS=store.get('eqS','pf'),HLPF=null,hlpfT=0;
 function eqRecord(){let tot=0,any=false;if(HLS){tot+=HLS.av;any=true}if(HLSP&&HLSP.usdc>0)tot+=HLSP.usdc;if(BXA&&!BXA.err){tot+=BXA.eq;any=true}if(!any||!(tot>0))return;const h=store.get('eqh',[]),now=Date.now(),last=h[h.length-1];if(last&&now-last[0]<9e5)return;h.push([now,+tot.toFixed(2)]);
   const cut=now-7*864e5;const old=h.filter(x=>x[0]<cut),rec=h.filter(x=>x[0]>=cut),ds=[];old.forEach(x=>{if(!ds.length||x[0]-ds[ds.length-1][0]>=36e5)ds.push(x)});store.set('eqh',ds.concat(rec).slice(-6000))}
-async function fetchHLPF(){if(!S.hl||Date.now()-hlpfT<3e5&&HLPF)return;hlpfT=Date.now();try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'portfolio',user:S.hl})});if(!r.ok)return;const j=await r.json();const o={};(Array.isArray(j)?j:[]).forEach(([k,v])=>{o[k]=(v&&v.accountValueHistory||[]).map(([t,x])=>[+t,+x]).filter(x=>isFinite(x[1]))});HLPF=o;eqUI()}catch(e){}}
+async function fetchHLPF(){if(!S.hl||Date.now()-hlpfT<3e5&&HLPF)return;hlpfT=Date.now();try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'portfolio',user:S.hl})});if(!r.ok)return;const j=await r.json();const o={};(Array.isArray(j)?j:[]).forEach(([k,v])=>{o[k]=(v&&v.accountValueHistory||[]).map(([t,x])=>[+t,+x]).filter(x=>isFinite(x[1]));o[k+'P']=(v&&v.pnlHistory||[]).map(([t,x])=>[+t,+x]).filter(x=>isFinite(x[1]))});HLPF=o;eqUI()}catch(e){}}
 function eqUI(){const el=$('#eq');if(!el)return;$$('#eq-r [data-er]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.er===EQR));$$('#eq-s [data-es]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.es===EQS));
   const span={'1T':864e5,'1W':6048e5,'1M':2592e6,'Alles':1e15}[EQR],now=Date.now();let pts=[],note='';
-  if(EQS==='pf'){if(!S.hl){el.innerHTML='<p class="hint">Pump.fun-Adresse unter ⚙ eintragen.</p>';return}const key={'1T':'day','1W':'week','1M':'month','Alles':'allTime'}[EQR];pts=HLPF&&HLPF[key]||[];note='Pump.fun Perps, Verlauf direkt von Hyperliquid.'}
+  if(EQS==='pf'){if(!S.hl){el.innerHTML='<p class="hint">Pump.fun-Adresse unter ⚙ eintragen.</p>';return}const key={'1T':'day','1W':'week','1M':'month','Alles':'allTime'}[EQR];const pp=HLPF&&HLPF[key+'P']||[],av=HLPF&&HLPF[key]||[];if(pp.length>1){pts=pp.map(x=>[x[0],x[1]-pp[0][1]]);var base=Math.max(...av.map(x=>x[1]).slice(0,Math.max(1,Math.ceil(av.length/4))),0);note='Gewinn und Verlust deiner Pump.fun-Perps im Zeitraum, ohne Ein- und Auszahlungen. Direkt von Hyperliquid.'}else{pts=av;note='Kontowert Pump.fun Perps, direkt von Hyperliquid.'}}
   else{pts=store.get('eqh',[]).filter(x=>now-x[0]<=span);note='Alle Konten zusammen. Wird alle 15 Minuten aufgezeichnet, solange das Terminal offen ist.'}
   if(pts.length<2){el.innerHTML=`<p class="hint">${EQS==='pf'?'Lade Verlauf …':'Noch zu wenig Aufzeichnungen. Lass das Terminal ab und zu offen, dann wächst die Kurve.'}</p>`;return}
-  const v=pts.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),t0=pts[0][0],t1=pts[pts.length-1][0],W=300,Hh=90,X=t=>(t-t0)/(t1-t0||1)*W,Y=y=>Hh-4-(y-mn)/(mx-mn||1)*(Hh-12),line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),d=v[v.length-1]-v[0],dp=v[0]?d/v[0]*100:0,c=d>=0?'--up':'--dn';
-  el.innerHTML=`<div class="eqh"><b class="${d>=0?'up':'dn'}">${sg(d)} $</b><span class="${d>=0?'up':'dn'}">${sg(dp,1)} %</span><small class="mute">jetzt ${fmt(v[v.length-1],2)} $</small></div>
+  const v=pts.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),t0=pts[0][0],t1=pts[pts.length-1][0],W=300,Hh=90,X=t=>(t-t0)/(t1-t0||1)*W,Y=y=>Hh-4-(y-mn)/(mx-mn||1)*(Hh-12),line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),d=v[v.length-1]-v[0],bs=EQS==='pf'&&typeof base!=='undefined'?base:v[0],dp=bs>=10?d/bs*100:null,c=d>=0?'--up':'--dn';
+  el.innerHTML=`<div class="eqh"><b class="${d>=0?'up':'dn'}">${sg(d)} $</b>${dp!=null?`<span class="${d>=0?'up':'dn'}">${sg(dp,1)} %</span>`:''}<small class="mute">${EQS==='pf'&&typeof base!=='undefined'?'im Zeitraum':'jetzt '+fmt(v[v.length-1],2)+' $'}</small></div>
   <svg class="eqc" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${c})" stop-opacity=".35"/><stop offset="1" style="stop-color:var(${c})" stop-opacity="0"/></linearGradient></defs><polygon points="0,${Hh} ${line} ${W},${Hh}" fill="url(#eqg)"/><polyline points="${line}" fill="none" style="stroke:var(${c})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-  <div class="eqm"><span>Tief ${fmt(mn,2)} $</span><span>Hoch ${fmt(mx,2)} $</span></div><p class="hint">${note}</p>`}
+  <div class="eqm"><span>Tief ${sg(mn,2).replace(/^\+/,EQS==='pf'&&typeof base!=='undefined'?'+':'')} $</span><span>Hoch ${fmt(mx,2)} $</span></div><p class="hint">${note}</p>`}
 
 /* Verdrahtung 5 */
 (function(){
