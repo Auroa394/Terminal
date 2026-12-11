@@ -19,6 +19,70 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Geist","Inte
 button,input{font:inherit;color:inherit}
 .up{color:var(--up)}.dn{color:var(--dn)}.mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Design-Stile ===== */
+.sty{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.st{display:grid;gap:6px;text-align:left;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:12px}
+.st b{font-size:13px}.st small{color:var(--mute);line-height:1.3}.st[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.st i{display:block;height:46px;border-radius:10px;position:relative;overflow:hidden}
+.st i::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;background:currentColor;transform:rotate(-12deg)}
+.st .p-glass{background:linear-gradient(135deg,rgba(77,141,255,.55),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.25);color:#cfe0ff}
+.st .p-terminal{background:#000;border:1px solid #333;border-radius:2px;color:#ff9f1a;font:600 10px ui-monospace,monospace}
+.st .p-minimal{background:transparent;border-top:1px solid var(--line);border-radius:0;color:var(--ink)}
+.st .p-neon{background:#0a0618;border:1px solid #22d3ee;box-shadow:0 0 12px #22d3ee,inset 0 0 12px rgba(217,70,239,.4);color:#f0abfc}
+.st .p-soft{background:var(--solid);box-shadow:5px 5px 10px rgba(0,0,0,.35),-4px -4px 10px rgba(255,255,255,.06);color:var(--acc)}
+/* Terminal */
+:root[data-style=terminal]{--r:2px;--acc:#ff9f1a;--hi:#ff9f1a}
+:root[data-style=terminal] body,:root[data-style=terminal] button,:root[data-style=terminal] input,:root[data-style=terminal] select,:root[data-style=terminal] textarea,:root[data-style=terminal] .legend,:root[data-style=terminal] #h-px{font-family:"Geist Mono",ui-monospace,Menlo,monospace!important}
+:root[data-style=terminal] .bgfx,:root[data-style=terminal] .card::before,:root[data-style=terminal] .hero::before,:root[data-style=terminal] .charts::before{display:none!important}
+:root[data-style=terminal] body{background:light-dark(#f2f1ea,#000)!important}
+:root[data-style=terminal] .card,:root[data-style=terminal] .hero,:root[data-style=terminal] .charts,:root[data-style=terminal] .wr,:root[data-style=terminal] .btn,:root[data-style=terminal] .chip,:root[data-style=terminal] .seg,:root[data-style=terminal] .pill,:root[data-style=terminal] .tabs,:root[data-style=terminal] .go,:root[data-style=terminal] input,:root[data-style=terminal] select,:root[data-style=terminal] textarea,:root[data-style=terminal] .rpbar,:root[data-style=terminal] .tiltb,:root[data-style=terminal] .seg button,:root[data-style=terminal] .tabs button,:root[data-style=terminal] .wr,:root[data-style=terminal] .sk i,:root[data-style=terminal] .st{border-radius:2px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+:root[data-style=terminal] .card,:root[data-style=terminal] .hero,:root[data-style=terminal] .charts{background:light-dark(#fff,#050505)!important;border:1px solid light-dark(#c9c8bd,#2a2a2a)!important;margin-left:6px;margin-right:6px}
+:root[data-style=terminal] .wr,:root[data-style=terminal] .btn,:root[data-style=terminal] .chip,:root[data-style=terminal] .seg,:root[data-style=terminal] .pill,:root[data-style=terminal] .tabs{background:light-dark(#fff,#0a0a0a)!important;border:1px solid light-dark(#c9c8bd,#2a2a2a)!important}
+:root[data-style=terminal] .card h2,:root[data-style=terminal] .hero .hl,:root[data-style=terminal] .tag,:root[data-style=terminal] .dnh,:root[data-style=terminal] .stats,:root[data-style=terminal] label{text-transform:uppercase;letter-spacing:.08em;font-size:11px!important}
+:root[data-style=terminal] .card h2,:root[data-style=terminal] .hero .hl,:root[data-style=terminal] .dnh{color:var(--acc)!important;font-weight:600}
+:root[data-style=terminal] .seg button[aria-pressed=true],:root[data-style=terminal] .tabs button[aria-selected=true],:root[data-style=terminal] .go{background:var(--acc)!important;color:#000!important;font-weight:700}
+:root[data-style=terminal] #h-px{font-weight:500!important;text-shadow:none!important;letter-spacing:0!important}
+:root[data-style=terminal] .card,:root[data-style=terminal] .hero{padding:12px!important}.tp{}
+/* Minimal */
+:root[data-style=minimal] .bgfx,:root[data-style=minimal] .card::before,:root[data-style=minimal] .hero::before,:root[data-style=minimal] .charts::before{display:none!important}
+:root[data-style=minimal] body{background:light-dark(#fafafa,#0a0a0b)!important}
+:root[data-style=minimal] .card,:root[data-style=minimal] .hero{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:20px 4px!important}
+:root[data-style=minimal] .charts{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;margin:0!important}
+:root[data-style=minimal] .wr,:root[data-style=minimal] .btn,:root[data-style=minimal] .chip,:root[data-style=minimal] .seg,:root[data-style=minimal] .pill,:root[data-style=minimal] .tabs,:root[data-style=minimal] .rpbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root[data-style=minimal] .wr{border:0!important}
+:root[data-style=minimal] .seg button[aria-pressed=true],:root[data-style=minimal] .go{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+:root[data-style=minimal] .tabs{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
+:root[data-style=minimal] .tabs button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--ink)!important;border-radius:0!important}
+:root[data-style=minimal] #h-px{font-weight:300!important;text-shadow:none!important;letter-spacing:-.03em!important}
+:root[data-style=minimal] .card h2,:root[data-style=minimal] .hero .hl{font-weight:500!important;color:var(--mute)!important;font-size:13px!important}
+/* Neon */
+:root[data-style=neon]{color-scheme:dark!important;--acc:#22d3ee;--hi:#e879f9;--line:rgba(34,211,238,.18)}
+:root[data-style=neon] body{background:#05010d!important}
+:root[data-style=neon] .bgfx i:nth-child(1){background:#7c3aed!important;opacity:.32!important}:root[data-style=neon] .bgfx i:nth-child(2){background:#0891b2!important;opacity:.28!important}:root[data-style=neon] .bgfx i:nth-child(3){background:#db2777!important;opacity:.22!important}
+:root[data-style=neon] .card,:root[data-style=neon] .hero,:root[data-style=neon] .charts{background:rgba(9,5,22,.72)!important;border:1px solid rgba(34,211,238,.45)!important;box-shadow:0 0 0 1px rgba(232,121,249,.12),0 0 26px rgba(34,211,238,.22),inset 0 0 34px rgba(124,58,237,.12)!important}
+:root[data-style=neon] .wr,:root[data-style=neon] .btn,:root[data-style=neon] .chip,:root[data-style=neon] .seg,:root[data-style=neon] .pill,:root[data-style=neon] .tabs{background:rgba(9,5,22,.6)!important;border:1px solid rgba(232,121,249,.35)!important;box-shadow:0 0 12px rgba(232,121,249,.15)!important}
+:root[data-style=neon] .seg button[aria-pressed=true],:root[data-style=neon] .tabs button[aria-selected=true],:root[data-style=neon] .go{background:linear-gradient(90deg,#22d3ee,#e879f9)!important;color:#05010d!important;box-shadow:0 0 18px rgba(34,211,238,.6)!important;font-weight:700}
+:root[data-style=neon] .card h2,:root[data-style=neon] .hero .hl,:root[data-style=neon] .dnh{color:#67e8f9!important;text-shadow:0 0 10px rgba(34,211,238,.8)}
+:root[data-style=neon] #h-px{text-shadow:0 0 14px currentColor,0 0 30px currentColor!important}
+:root[data-style=neon] .up{text-shadow:0 0 8px rgba(33,212,156,.7)}:root[data-style=neon] .dn{text-shadow:0 0 8px rgba(255,90,120,.7)}
+
+:root[data-style=terminal] .wr::before,:root[data-style=terminal] .btn::before,:root[data-style=terminal] .seg::before,:root[data-style=minimal] .wr::before,:root[data-style=minimal] .btn::before,:root[data-style=minimal] .seg::before,:root[data-style=soft] .wr::before,:root[data-style=soft] .btn::before,:root[data-style=soft] .seg::before{display:none!important}
+:root[data-style=terminal] .wr.on{border-color:var(--acc)!important;background:light-dark(#fff7e8,#1a1205)!important}
+:root[data-style=minimal] .wr.on{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+:root[data-style=neon] .wr.on{border-color:#22d3ee!important;box-shadow:0 0 16px rgba(34,211,238,.45)!important}
+:root[data-style=soft] .wr.on{box-shadow:inset 4px 4px 9px var(--s1),inset -4px -4px 9px var(--s2)!important}
+:root[data-style=minimal] .note,:root[data-style=terminal] .note{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent!important}
+/* Soft */
+:root[data-style=soft]{--r:26px;--s1:light-dark(#c2c8d2,#0d0f13);--s2:light-dark(#ffffff,#2a2e38);--sb:light-dark(#e4e8ee,#1b1e25)}
+:root[data-style=soft] .bgfx,:root[data-style=soft] .card::before,:root[data-style=soft] .hero::before,:root[data-style=soft] .charts::before{display:none!important}
+:root[data-style=soft] body{background:var(--sb)!important}
+:root[data-style=soft] .card,:root[data-style=soft] .hero,:root[data-style=soft] .charts{background:var(--sb)!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:9px 9px 20px var(--s1),-9px -9px 20px var(--s2)!important;border-radius:28px!important}
+:root[data-style=soft] .wr,:root[data-style=soft] .btn,:root[data-style=soft] .chip,:root[data-style=soft] .seg,:root[data-style=soft] .pill,:root[data-style=soft] .tabs{background:var(--sb)!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:5px 5px 11px var(--s1),-5px -5px 11px var(--s2)!important}
+:root[data-style=soft] input,:root[data-style=soft] select,:root[data-style=soft] textarea{background:var(--sb)!important;border:0!important;box-shadow:inset 4px 4px 9px var(--s1),inset -4px -4px 9px var(--s2)!important}
+:root[data-style=soft] .seg button[aria-pressed=true],:root[data-style=soft] .tabs button[aria-selected=true]{background:var(--sb)!important;color:var(--acc)!important;box-shadow:inset 3px 3px 7px var(--s1),inset -3px -3px 7px var(--s2)!important;font-weight:700}
+:root[data-style=soft] .go{background:var(--acc)!important;color:#fff!important;box-shadow:5px 5px 11px var(--s1),-5px -5px 11px var(--s2)!important;border-radius:16px!important}
+:root[data-style=soft] #h-px{text-shadow:none!important}
 </style></head><body>
 <style>
 .app{display:grid;grid-template-columns:200px minmax(0,1fr) 310px;grid-template-rows:auto auto minmax(0,1fr);height:100dvh}
@@ -274,6 +338,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
       <textarea id="bak-t" rows="3" class="bak" placeholder="Sicherungstext" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
       <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn" id="bak-x" type="button">Einstellungen kopieren</button><button class="btn" id="bak-i" type="button">Einfügen und laden</button><button class="btn" id="app-re" type="button">Neueste Version laden</button></div>
       <p class="hint">Der Sicherungstext enthält dein Worker-Passwort. Teile ihn mit niemandem.</p></section>
+    <section class="card"><h2>Design-Stil</h2><div class="sty" id="styles" role="group" aria-label="Design-Stil"></div><p class="hint">Ändert Formen, Schrift, Tiefe und Chart-Look. Die Farben wählst du darunter.</p></section>
     <section class="card"><h2>Farbthema</h2><div class="skins" id="skins" role="group" aria-label="Farbthema"></div></section>
     <section class="card"><h2>Pump.fun Perps</h2>
       <form id="hlf" style="margin-top:10px"><div class="row"><input id="h-adr" placeholder="0x… Adresse deines Perps-Kontos" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hyperliquid-Adresse"><button class="go">Speichern</button></div></form>
@@ -613,7 +678,7 @@ let SYMS=store.get('list',DEF).filter(okSym);if(!SYMS.length)SYMS=DEF.slice();
 const sel=store.get('sel',{src:'bn',sym:store.get('sym','BTC')});
 const S={src:sel.src==='pump'&&okMint(sel.mint)?'pump':'bn',sym:okSym(sel.sym)?sel.sym:'BTC',mint:okMint(sel.mint)?sel.mint:null,tf:store.get('tf','1h'),
   ind:Object.assign({ema20:true,ema50:true,ema200:false,bb:false,vol:true,rsi:true,macd:true,pos:true,whale:true,oi:false,cvd:true,cbp:false,liqz:true,opt:true,div:true,ghost:true,trap:true,wt:true},store.get('ind',{})),lines:store.get('lines',{}),alerts:store.get('alerts',[]),
-  ialerts:store.get('ialerts',[]),draws:store.get('draws',{}),whales:store.get('whales',[]),wtMin:store.get('wtMin',100000),lqMin:store.get('lqMin',50000),btMin:store.get('btMin',100),skin:store.get('skin','mitternacht'),autoJ:store.get('autoJ',true),calM:0,dp:null,sc:'gain',trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),bx:Object.assign({url:'',tok:''},store.get('bx',{})),
+  ialerts:store.get('ialerts',[]),draws:store.get('draws',{}),whales:store.get('whales',[]),wtMin:store.get('wtMin',100000),lqMin:store.get('lqMin',50000),btMin:store.get('btMin',100),skin:store.get('skin','mitternacht'),style:store.get('style','glass'),autoJ:store.get('autoJ',true),calM:0,dp:null,sc:'gain',trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),bx:Object.assign({url:'',tok:''},store.get('bx',{})),
   live:null,draw:false,hover:false};
 if(!TFSEC[S.tf])S.tf='1h';if(S.src==='bn'&&!SYMS.includes(S.sym))S.sym=SYMS[0];
 let GH=null,GHR=null,PK=null,FR=null,PU={on:false,t:null,px:[]},SMV=null,RP=null,PLAN=Object.assign({on:false,side:'L',lev:10,m:100,en:0,sl:0,tp:0},store.get('plan',{})),PLANT=null,SPF=[],SPW={},SPA=[],DIVS=[],divSeen=new Set(),TILT=Object.assign({lim:0,snz:0,lev:25},store.get('tilt',{})),TS=null,BRT=null;
@@ -670,7 +735,7 @@ let WTD=[];function drawWT(){const svg=$('#wtsvg');if(!svg||$('#p-wt').hidden)re
     return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}" fill="url(#${g})"${d.ext?' class="wpl"':''}/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#fff" stroke-opacity="${d.ext?.9:.5}" stroke-width="${d.ext?1.5:1}"/>`}).join('')+'</g>'}
 let rsiLines=[];
 
-function theme(){const p=PAL();ALL.forEach((c,i)=>c.applyOptions(opts(i>0)));
+function theme(){setTimeout(styleChart,0);const p=PAL();ALL.forEach((c,i)=>c.applyOptions(opts(i>0)));
   cs.applyOptions({upColor:p.up,downColor:p.dn,wickUpColor:p.up,wickDownColor:p.dn});
   vwS.applyOptions({color:p.vw});cvdL.applyOptions({color:p.e50});oiS.applyOptions({color:p.e20});stU.applyOptions({color:p.up});stD.applyOptions({color:p.dn});
   e20.applyOptions({color:p.e20});e50.applyOptions({color:p.e50});e200.applyOptions({color:p.e200});
@@ -1026,7 +1091,7 @@ function smartUI(){const el=$('#mk-smart');if(!el)return;const sig=[],add=(n,v,t
 /* Zeichnungen */
 const DT=[['h','Waagrecht'],['trend','Trendlinie'],['rect','Rechteck'],['fib','Fibonacci'],['clear','Alle löschen']];
 const FIB=[0,.236,.382,.5,.618,.786,1];
-function drawSvg(){drawLZ();drawX();drawWT();const svg=$('#dsvg');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,ts=main.timeScale(),ds=(S.draws[key()]||[]).filter(d=>d.k!=='fib');
+function drawSvg(){try{drawLZ()}catch(e){}try{drawX()}catch(e){}try{drawWT()}catch(e){}const svg=$('#dsvg');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,ts=main.timeScale(),ds=(S.draws[key()]||[]).filter(d=>d.k!=='fib');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=ds.map(d=>{const x1=ts.timeToCoordinate(d.a.t),x2=ts.timeToCoordinate(d.b.t),y1=cs.priceToCoordinate(d.a.p),y2=cs.priceToCoordinate(d.b.p);if([x1,x2,y1,y2].some(v=>v==null))return'';
     return d.k==='rect'?`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" class="drr"/>`:`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="drl"/><circle cx="${x1}" cy="${y1}" r="3" class="drc"/><circle cx="${x2}" cy="${y2}" r="3" class="drc"/>`}).join('')}
@@ -1395,7 +1460,7 @@ function ghCalc(){if(!GH||GH.k!==S.sym+'|'+S.tf||C.length<60||RP){GHR=null;retur
   GHR={paths,med,H,n:paths.length,up:paths.filter(p=>p[H]>0).length,avg:paths.reduce((s,p)=>s+p[H],0)/paths.length,corr:pick.reduce((s,p)=>s+p[0],0)/pick.length}}
 function ghSvg(ts,PW){if(!GHR||GHR.none||RP)return'';const L=C.length-1,P=C[L].close;if(ts.logicalToCoordinate(L)==null)return'';
   const line=p=>p.map((r,t)=>{const x=ts.logicalToCoordinate(L+t),y=cs.priceToCoordinate(P*(1+r));return x==null||y==null?null:x.toFixed(1)+','+y.toFixed(1)}).filter(Boolean).join(' ');
-  let o=GHR.paths.map(p=>`<polyline points="${line(p)}" fill="none" style="stroke:var(${p[GHR.H]>=0?'--up':'--dn'})" stroke-opacity=".22" stroke-width="1.2"/>`).join('');
+  let o='';
   const m=line(GHR.med);o+=`<polyline points="${m}" fill="none" style="stroke:var(--ink)" stroke-opacity=".85" stroke-width="2" stroke-dasharray="5 4"/>`;
   const last=m.split(' ').pop();if(last){const[x,y]=last.split(',').map(Number),t=`👻 ${GHR.up}/${GHR.n} hoch · Ø ${sg(GHR.avg*100,1)} %`,w=t.length*6+16,X=Math.min(Math.max(4,x-w/2),PW-w-4),Y=Math.max(30,y-26);
     o+=`<rect x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${w}" height="18" rx="9" style="fill:var(--bg)" opacity=".85"/><text x="${(X+w/2).toFixed(1)}" y="${(Y+12.5).toFixed(1)}" text-anchor="middle" style="fill:var(--ink);font:600 10px system-ui">${t}</text>`}
@@ -1484,6 +1549,15 @@ function bakImport(){let o;try{o=JSON.parse($('#bak-t').value.trim())}catch(e){t
   setInterval(puTick,2000);setInterval(()=>{if(!$('[data-p="wal"]').hidden)fetchPK()},3e5);setInterval(()=>{if(!$('[data-p="mkt"]').hidden)fetchFR()},3e5);setInterval(ghFetch,6e5);setTimeout(fetchPK,8000);
   {const now=new Date(),ws=weekStart(Date.now());if(now.getDay()===0&&now.getHours()>=17&&store.get('zeugW',0)!==ws){const g=gradeWeek(ws);if(g){setTimeout(()=>toast(`Dein Wochenzeugnis ist da: Note ${g.g} (${GRT[g.g]}). Details im Coach.`,''),6000);store.set('zeugW',ws)}}}
 })();
+
+
+/* Design-Stile */
+const STYLES=[['glass','Liquid Glass','Glas, Tiefe, weiche Farbverläufe'],['terminal','Terminal','Profi-Look: Monospace, kantig, Amber, hohle Kerzen'],['minimal','Minimal','Flach, ruhig, viel Luft, nur Linien'],['neon','Neon','Leuchtende Ränder, Cyan und Pink'],['soft','Soft 3D','Weiche Schatten, wie aus einem Guss']];
+function applyStyle(){const k=STYLES.some(x=>x[0]===S.style)?S.style:'glass';document.documentElement.dataset.style=k;const el=$('#styles');if(el)el.innerHTML=STYLES.map(([id,n,d])=>`<button type="button" class="st" data-style="${id}" aria-pressed="${id===k}"><i class="p-${id}"></i><b>${n}</b><small>${d}</small></button>`).join('');styleChart()}
+function styleChart(){const st=S.style,p=PAL(),mono=st==='terminal';try{ALL.forEach(c=>c.applyOptions({layout:{fontFamily:mono?'"Geist Mono", ui-monospace, Menlo, monospace':'Geist, Inter, system-ui, sans-serif'},grid:{vertLines:{visible:mono,color:p.grid,style:1},horzLines:{visible:st!=='minimal',color:p.grid,style:mono?1:0}}}));
+  if(mono)cs.applyOptions({upColor:'rgba(0,0,0,0)',borderVisible:true,borderUpColor:p.up,borderDownColor:p.dn,downColor:p.dn});else cs.applyOptions({borderVisible:false,upColor:p.up});
+  main.applyOptions({watermark:{visible:st!=='minimal'&&st!=='terminal'}})}catch(e){}}
+(function(){$('#styles').onclick=e=>{const b=e.target.closest('[data-style]');if(!b)return;S.style=b.dataset.style;store.set('style',S.style);applyStyle();theme()};applyStyle()})();
 
 })();
 </script>
