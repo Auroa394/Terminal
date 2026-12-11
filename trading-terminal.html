@@ -421,6 +421,22 @@ input,select{border-radius:16px!important;box-shadow:inset 0 1px 2px rgba(0,0,0,
 @media(max-width:960px){.wr{border-radius:999px!important}.card,.hero{border-radius:22px!important}}
 @media (prefers-reduced-motion:reduce){.bgfx i{animation:none}}
 </style>
+<style id="flow">
+/* Fließend: ein Material, keine harten Kanten zwischen Bereichen */
+.top,.tools,.wl,.side{border:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.top{padding-bottom:6px!important}
+.tools{padding-top:6px!important;padding-bottom:10px!important}
+.charts{margin:0 12px 12px;border-radius:26px;overflow:hidden;position:relative;background:var(--g)!important;border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--gs),0 20px 50px light-dark(rgba(30,40,80,.14),rgba(0,0,0,.4))!important;backdrop-filter:var(--blur)!important;-webkit-backdrop-filter:var(--blur)!important}
+.charts::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(140deg,light-dark(rgba(255,255,255,.55),rgba(255,255,255,.09)) 0%,rgba(255,255,255,0) 30%)}
+.pane{border:0!important}
+.pane.sub{position:relative}
+.pane.sub::after{content:"";position:absolute;left:6%;right:6%;top:0;height:1px;z-index:3;background:linear-gradient(90deg,transparent,var(--gb),transparent);pointer-events:none}
+.side{padding-top:6px!important}
+.wl{padding-top:6px!important}
+body.fs .charts{margin:0;border-radius:0;border:0}
+@media(min-width:961px){.charts{margin:0 8px 14px}.side{padding-left:6px!important}}
+@media(max-width:960px){.charts{margin:0 10px 12px;border-radius:24px}.wl{padding:4px 10px 6px!important}.tools{padding:4px 10px 10px!important}.side{padding:4px 10px 16px!important}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (()=>{
