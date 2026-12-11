@@ -116,6 +116,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
 .jt{align-items:flex-start!important;gap:8px}.jt>div:first-child,.pl{flex:1}.jr{text-align:right;white-space:nowrap}
 .pl{background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .eq{width:100%;height:60px;display:block;margin-bottom:4px}
+.code{font-size:11px;line-height:1.4;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre;color:var(--ink);margin:8px 0}
 .adv{margin-top:8px;font-size:13px;color:var(--mute)}.adv summary{cursor:pointer;min-height:32px}.adv input{margin-top:6px}
 @media(max-width:960px){
  .wsep{border:0;margin:0;padding:0 6px;align-self:center;flex:none}
@@ -142,7 +143,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
   <p class="note" id="note" hidden>Demo-Daten: In der Vorschau hier sind Verbindungen zu Börsen gesperrt. Öffne die Seite über deine GitHub-Adresse, dann laufen Live-Kurse.</p>
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" data-t="alarm" aria-selected="true">Alarme</button>
-    <button type="button" role="tab" data-t="pump" aria-selected="false">Pump</button>
+    <button type="button" role="tab" data-t="pump" aria-selected="false">Positionen</button>
     <button type="button" role="tab" data-t="risk" aria-selected="false">Rechner</button>
     <button type="button" role="tab" data-t="jour" aria-selected="false">Journal</button>
     <button type="button" role="tab" data-t="coins" aria-selected="false">Coins</button>
@@ -167,6 +168,28 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:8px;paddi
     <section class="card"><h2>Perps (Hyperliquid)</h2><p class="hint" id="h-tot"></p><ul class="lst" id="h-list"></ul>
       <form id="hlf" style="margin-top:10px"><div class="row"><input id="h-adr" placeholder="0x… Adresse deines Perps-Kontos" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hyperliquid-Adresse"><button class="go">Speichern</button></div></form>
       <p class="hint" id="h-msg"></p><p class="hint">Pump.fun-Perps laufen über Hyperliquid. Die öffentliche 0x-Adresse reicht, es braucht keinen Schlüssel.</p></section>
+    <section class="card"><h2>Bitunix</h2><ul class="lst" id="b-list"></ul>
+      <form id="bxf" style="margin-top:10px"><div class="f">
+        <label class="wide">Adresse deines Workers<input id="b-url" placeholder="https://bitunix-xyz.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="wide">Passwort (TOKEN)<input id="b-tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button class="go wide">Speichern</button></div></form>
+      <p class="hint" id="b-msg"></p>
+      <details class="adv"><summary>Code für den Cloudflare-Worker</summary><pre class="code" id="b-code">export default {
+  async fetch(req, env) {
+    const cors = { &quot;Access-Control-Allow-Origin&quot;: &quot;https://auroa394.github.io&quot;, &quot;Access-Control-Allow-Headers&quot;: &quot;x-token&quot;, &quot;Access-Control-Allow-Methods&quot;: &quot;GET, OPTIONS&quot; };
+    if (req.method === &quot;OPTIONS&quot;) return new Response(null, { headers: cors });
+    if (!env.TOKEN || req.headers.get(&quot;x-token&quot;) !== env.TOKEN) return new Response(&quot;forbidden&quot;, { status: 403, headers: cors });
+    const sha = async (s) =&gt; [...new Uint8Array(await crypto.subtle.digest(&quot;SHA-256&quot;, new TextEncoder().encode(s)))].map((b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+    const nonce = crypto.randomUUID().replace(/-/g, &quot;&quot;);
+    const ts = Date.now().toString();
+    const digest = await sha(nonce + ts + env.API_KEY);
+    const sign = await sha(digest + env.SECRET_KEY);
+    const r = await fetch(&quot;https://fapi.bitunix.com/api/v1/futures/position/get_pending_positions&quot;, {
+      headers: { &quot;api-key&quot;: env.API_KEY, nonce, timestamp: ts, sign, language: &quot;en-US&quot;, &quot;Content-Type&quot;: &quot;application/json&quot; }
+    });
+    return new Response(await r.text(), { status: r.status, headers: { ...cors, &quot;Content-Type&quot;: &quot;application/json&quot; } });
+  }
+};</pre><button class="btn" id="b-copy" type="button">Code kopieren</button></details></section>
     <section class="card"><h2>Memecoins (Solana)</h2><p class="hint" id="p-tot"></p><ul class="lst" id="p-list"></ul></section>
     <section class="card"><h2>Wallet verbinden</h2>
       <form id="pwf"><div class="row"><input id="p-wal" placeholder="Öffentliche Solana-Adresse" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Solana-Wallet-Adresse"><button class="go">Speichern</button></div>
@@ -234,10 +257,10 @@ let SYMS=store.get('list',DEF).filter(okSym);if(!SYMS.length)SYMS=DEF.slice();
 const sel=store.get('sel',{src:'bn',sym:store.get('sym','BTC')});
 const S={src:sel.src==='pump'&&okMint(sel.mint)?'pump':'bn',sym:okSym(sel.sym)?sel.sym:'BTC',mint:okMint(sel.mint)?sel.mint:null,tf:store.get('tf','1h'),
   ind:Object.assign({ema20:true,ema50:true,ema200:false,bb:false,vol:true,rsi:true,macd:true},store.get('ind',{})),lines:store.get('lines',{}),alerts:store.get('alerts',[]),
-  ialerts:store.get('ialerts',[]),trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),
+  ialerts:store.get('ialerts',[]),trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),bx:Object.assign({url:'',tok:''},store.get('bx',{})),
   live:null,draw:false,hover:false};
 if(!TFSEC[S.tf])S.tf='1h';if(S.src==='bn'&&!SYMS.includes(S.sym))S.sym=SYMS[0];
-let HP=[],HA=0,C=[],I={},T={},PT={},H={},IST={},RK=null,gen=0,kws=null,tws=null,demoT=null,pollT=null,demoN=0,PL=[],wlQ=false,AC=null,listLoaded=false;
+let HP=[],BP=[],HA=0,HF=[],HLL=[],C=[],I={},T={},PT={},H={},IST={},RK=null,gen=0,kws=null,tws=null,demoT=null,pollT=null,demoN=0,PL=[],wlQ=false,AC=null,listLoaded=false;
 const key=()=>S.src==='pump'?'p:'+S.mint:S.sym;
 const label=k=>k.startsWith('p:')?(PT[k.slice(2)]?.sym||k.slice(2,6)+'…'):k;
 const curName=()=>S.src==='pump'?(PT[S.mint]?.sym||S.mint.slice(0,4)+'…'):S.sym;
@@ -342,12 +365,12 @@ async function load(){const g=++gen;closeK();clearInterval(demoT);clearInterval(
   const p=prec(C.at(-1).close),q=Math.min(p+2,12),ax=d=>v=>{const r=+(+v).toFixed(d);return r%1===0?fmt(r,0):fmt(r,d)};
   cs.applyOptions({priceFormat:{type:'price',precision:p,minMove:10**-p}});[mL,mS,mH].forEach(s=>s.applyOptions({priceFormat:{type:'price',precision:q,minMove:10**-q}}));
   main.applyOptions({localization:{locale:'de-DE',priceFormatter:ax(p)}});rsiC.applyOptions({localization:{locale:'de-DE',priceFormatter:v=>fmt(v,1)}});macdC.applyOptions({localization:{locale:'de-DE',priceFormatter:ax(q)}});
-  status();IST={};render(true);checkInd();vis();lines();main.timeScale().setVisibleLogicalRange({from:C.length-160,to:C.length+6});
+  status();IST={};render(true);marks();checkInd();vis();lines();main.timeScale().setVisibleLogicalRange({from:C.length-160,to:C.length+6});
   head();legend(C.at(-1));wl();pos();$('#a-px').value=+C.at(-1).close.toPrecision(6);$('#j-sym').placeholder=curName();
   if(S.src==='pump')pollT=setInterval(async()=>{if(g!==gen)return;try{(await fetchGT(S.mint,S.tf,3)||[]).forEach(onBar)}catch(e){}},15000);
   else if(S.live)openK(g);else startDemo(g)}
 function onBar(b){const l=C.at(-1);if(!l)return;if(b.time===l.time)C[C.length-1]=b;else if(b.time>l.time)C.push(b);else return;
-  render(false);checkInd();if(S.src==='bn'&&!S.live)T[S.sym]=stats24();head();if(!S.hover)legend(b);checkAlerts(key(),b.close);if(S.src==='pump')pos();else hlBox()}
+  render(false);checkInd();if(S.src==='bn'&&!S.live)T[S.sym]=stats24();head();if(!S.hover)legend(b);checkAlerts(key(),b.close);if(S.src==='pump')pos();else hlBox();if(ALLP().length)hlUI()}
 function openK(g){try{const ws=new WebSocket(`wss://stream.binance.com:9443/ws/${S.sym.toLowerCase()}usdt@kline_${S.tf}`);kws=ws;
   ws.onmessage=e=>{if(g!==gen)return;try{const k=JSON.parse(e.data).k;onBar({time:k.t/1000-TZ,open:+k.o,high:+k.h,low:+k.l,close:+k.c,volume:+k.v})}catch(x){}};
   ws.onclose=()=>{if(g===gen&&kws===ws)setTimeout(()=>{if(g===gen)load()},3000)}}catch(e){}}
@@ -376,13 +399,14 @@ const wbtn=(a,v,n,q,px,ch,on)=>`<button class="wr${on?' on':''}" ${a}="${esc(v)}
 function wl(){const pm=pumpMints();
   $('#wl').innerHTML=SYMS.map(s=>{const t=T[s],on=S.src==='bn'&&s===S.sym;return wbtn('data-s',s,s,'USDT',t?fmt(on&&C.length?C.at(-1).close:t.c):'–',t?(t.c-t.o)/t.o*100:null,on)}).join('')
     +(pm.length?'<span class="wsep">Pump.fun</span>'+pm.map(m=>{const p=PT[m],on=S.src==='pump'&&m===S.mint;return wbtn('data-m',m,p?p.sym:m.slice(0,4)+'…','USD',p?fmt(on&&C.length?C.at(-1).close:p.price):'–',p?p.ch:null,on)}).join(''):'')}
-function queueWL(){if(wlQ)return;wlQ=true;requestAnimationFrame(()=>{wlQ=false;wl();head()})}
+function queueWL(){if(wlQ)return;wlQ=true;requestAnimationFrame(()=>{wlQ=false;wl();head();if(ALLP().length)hlUI()})}
 function tb(){$('#indn').textContent=IND.filter(([k])=>S.ind[k]).length;$('#tfs').innerHTML=TFS.map(([t])=>`<button type="button" data-tf="${t}" aria-pressed="${t===S.tf}">${t}</button>`).join('');
   $('#inds').innerHTML=IND.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${!!S.ind[k]}">${n}</button>`).join('')}
 function lines(){PL.forEach(l=>cs.removePriceLine(l));PL=[];const p=PAL(),k=key();
   (S.lines[k]||[]).forEach(v=>PL.push(cs.createPriceLine({price:v,color:p.e50,lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'Linie'})));
   S.alerts.filter(a=>a.sym===k).forEach(a=>PL.push(cs.createPriceLine({price:a.price,color:p.e20,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Alarm'})));
-  if(S.src==='bn'){const h=HP.find(x=>x.coin===S.sym);if(h){PL.push(cs.createPriceLine({price:h.entry,color:p.e200,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Einstieg'}));if(h.liq>0)PL.push(cs.createPriceLine({price:h.liq,color:p.dn,lineWidth:2,lineStyle:1,axisLabelVisible:true,title:'Liquidation'}))}}
+  HLL=[];if(S.src==='bn')ALLP().filter(x=>x.coin===S.sym).forEach(h=>{const l=cs.createPriceLine({price:h.entry,color:h.szi>0?p.up:p.dn,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:hlTag(h)});PL.push(l);HLL.push([l,h]);
+    if(h.liq>0)PL.push(cs.createPriceLine({price:h.liq,color:p.dn,lineWidth:2,lineStyle:1,axisLabelVisible:true,title:`Liquidation ${h.src} ${h.coin} ${fmt(h.lev,0)}×`}))});
   const en=S.src==='pump'?+S.pentry[S.mint]:0;if(en>0)PL.push(cs.createPriceLine({price:en,color:p.e200,lineWidth:2,lineStyle:0,axisLabelVisible:true,title:'Einstieg'}));side()}
 function side(){const k=key(),ls=S.lines[k]||[];
   $('#l-list').innerHTML=ls.length?ls.map((v,i)=>`<li><span>${esc(label(k))} · ${fmt(v)}</span><button class="x" type="button" data-dl="${i}" aria-label="Linie löschen">×</button></li>`).join(''):'<li class="mute">Noch keine. „Linie“ antippen, dann in den Chart tippen.</li>';
@@ -436,16 +460,37 @@ function pos(){const pm=pumpMints();let tot=0,tp=0;
 const okHL=s=>/^0x[a-fA-F0-9]{40}$/.test(s);
 async function fetchHL(){if(!S.hl){HP=[];HA=0;hlUI();return}
   try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'clearinghouseState',user:S.hl})});if(!r.ok)throw 0;const j=await r.json();
-    HP=(j.assetPositions||[]).map(a=>a.position).filter(x=>x&&+x.szi).map(x=>({coin:String(x.coin).slice(0,20),szi:+x.szi,entry:+x.entryPx||0,lev:+(x.leverage?.value)||0,liq:+x.liquidationPx||0,upnl:+x.unrealizedPnl||0,roe:(+x.returnOnEquity||0)*100,val:+x.positionValue||0,margin:+x.marginUsed||0}));
+    HP=(j.assetPositions||[]).map(a=>a.position).filter(x=>x&&+x.szi).map(x=>({src:'Pump.fun',coin:String(x.coin).slice(0,20),szi:+x.szi,entry:+x.entryPx||0,lev:+(x.leverage?.value)||0,liq:+x.liquidationPx||0,upnl:+x.unrealizedPnl||0,roe:(+x.returnOnEquity||0)*100,val:+x.positionValue||0,margin:+x.marginUsed||0}));
     HA=+(j.marginSummary?.accountValue)||0;$('#h-msg').textContent=HP.length?'':'Keine offenen Positionen auf diesem Konto.'}
   catch(e){$('#h-msg').textContent='Hyperliquid konnte gerade nicht abgefragt werden.'}
   hlUI();lines();hlBox()}
-const livePnl=p=>{const live=S.live&&S.src==='bn'&&p.coin===S.sym&&C.length,u=live?(C.at(-1).close-p.entry)*p.szi:p.upnl;return[u,p.margin?u/p.margin*100:p.roe]};
-function hlUI(){$('#h-list').innerHTML=HP.map(p=>{const[u,roe]=livePnl(p),ok=SYMS.includes(p.coin);
-  return`<li class="jt"><button class="pl" type="button"${ok?` data-s="${esc(p.coin)}"`:''}><b>${esc(p.coin)}</b> <span class="${p.szi>0?'up':'dn'}">${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</span><br><small class="mute">Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · ${fmt(p.val,2)} $</small></button><div class="jr"><b class="${u>=0?'up':'dn'}">${sg(u)} $</b><br><small>${sg(roe,1)} %</small></div></li>`}).join('')||(S.hl?'<li class="mute">Keine offenen Positionen.</li>':'<li class="mute">Trag unten die 0x-Adresse deines Perps-Kontos ein.</li>');
-  $('#h-tot').textContent=S.hl&&HA?`Kontowert ${fmt(HA,2)} $`:''}
-function hlBox(){const box=$('#posbox');if(S.src!=='bn')return;const p=HP.find(x=>x.coin===S.sym);if(!p||!C.length){box.hidden=true;return}const[u,roe]=livePnl(p);box.hidden=false;
-  box.innerHTML=`<b class="${p.szi>0?'up':'dn'}">${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</b> ${fmt(Math.abs(p.szi),4)} ${esc(p.coin)} · Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · <span class="${u>=0?'up':'dn'}">${sg(u)} $ (${sg(roe,1)} %)</span>`}
+async function fetchFills(){if(!S.hl){HF=[];marks();return}try{const r=await fetch('https://api.hyperliquid.xyz/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'userFills',user:S.hl})});if(!r.ok)return;const j=await r.json();
+  HF=(Array.isArray(j)?j:[]).map(f=>({coin:String(f.coin),px:+f.px,sz:+f.sz,t:+f.time,dir:String(f.dir||'')})).filter(f=>f.px>0&&f.t>0);marks()}catch(e){}}
+const DIRS={'Open Long':['Long eröffnet',1],'Close Long':['Long geschlossen',-1],'Open Short':['Short eröffnet',-1],'Close Short':['Short geschlossen',1]};
+function marks(){if(!C.length)return;if(S.src!=='bn'){cs.setMarkers([]);return}const tf=TFSEC[S.tf],first=C[0].time,last=C.at(-1).time,p=PAL(),seen={},out=[];
+  HF.filter(f=>f.coin===S.sym).forEach(f=>{const d=DIRS[f.dir]||[f.dir.slice(0,20),1],t=Math.floor(f.t/1000/tf)*tf-TZ;if(t<first||t>last)return;const k=t+d[0];if(seen[k])return;seen[k]=1;
+    out.push({time:t,position:d[1]>0?'belowBar':'aboveBar',color:f.dir.includes('Short')?p.dn:p.up,shape:d[1]>0?'arrowUp':'arrowDown',text:`${d[0]} ${fmt(f.px)}`})});
+  cs.setMarkers(out.sort((a,b)=>a.time-b.time))}
+const livePx=p=>S.live?(S.src==='bn'&&p.coin===S.sym&&C.length?C.at(-1).close:T[p.coin]?.c):null;
+const livePnl=p=>{const px=livePx(p),u=px?(px-p.entry)*p.szi:p.upnl,im=p.lev?Math.abs(p.szi)*p.entry/p.lev:p.margin;return[u,im?u/im*100:p.roe]};
+const ALLP=()=>HP.concat(BP);
+const hlTag=p=>{const[u,r]=livePnl(p);return`${p.src} ${p.coin} ${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'} ${sg(u)} $ (${sg(r,1)} %)`};
+const prow=p=>{const[u,roe]=livePnl(p),ok=SYMS.includes(p.coin);
+  return`<li class="jt"><button class="pl" type="button"${ok?` data-s="${esc(p.coin)}"`:''}><b>${esc(p.coin)}</b> <span class="${p.szi>0?'up':'dn'}">${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</span><br><small class="mute">Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · ${fmt(Math.abs(p.val),2)} $</small></button><div class="jr"><b class="${u>=0?'up':'dn'}">${sg(u)} $</b><br><small>${sg(roe,1)} %</small></div></li>`};
+function hlUI(){$('#h-list').innerHTML=HP.map(prow).join('')||(S.hl?'<li class="mute">Keine offenen Positionen.</li>':'<li class="mute">Trag unten die 0x-Adresse deines Perps-Kontos ein.</li>');
+  $('#h-tot').textContent=S.hl&&HA?`Kontowert ${fmt(HA,2)} $`:'';
+  $('#b-list').innerHTML=BP.map(prow).join('')||(S.bx.url?'<li class="mute">Keine offenen Positionen.</li>':'<li class="mute">Noch nicht verbunden. Anleitung unten.</li>')}
+function hlBox(){const box=$('#posbox');if(S.src!=='bn')return;const ps=ALLP().filter(x=>x.coin===S.sym);if(!ps.length||!C.length){box.hidden=true;return}box.hidden=false;
+  HLL.forEach(([l,h])=>l.applyOptions({title:hlTag(h)}));
+  box.innerHTML=ps.map(p=>{const[u,roe]=livePnl(p);return`<b class="${p.szi>0?'up':'dn'}">${esc(p.src)} ${p.lev?fmt(p.lev,0)+'× ':''}${p.szi>0?'Long':'Short'}</b> ${fmt(Math.abs(p.szi),4)} ${esc(p.coin)} · Einstieg ${fmt(p.entry)}${p.liq?' · Liq '+fmt(p.liq):''} · <span class="${u>=0?'up':'dn'}">${sg(u)} $ (${sg(roe,1)} %)</span>`}).join('<br>')}
+/* Bitunix über den eigenen Cloudflare-Vermittler */
+async function fetchBX(){if(!S.bx.url){BP=[];hlUI();return}
+  try{const r=await fetch(S.bx.url,{headers:{'x-token':S.bx.tok}});const txt=await r.text();let j;try{j=JSON.parse(txt)}catch(e){throw new Error(r.status===403?'Passwort stimmt nicht':'Antwort '+r.status)}
+    if(j.code!==0)throw new Error(j.msg||j.message||('Code '+j.code));const d=Array.isArray(j.data)?j.data:(j.data?.positionList||j.data?.list||[]);
+    BP=d.map(x=>{const q=Math.abs(+x.qty||0),sd=String(x.side||'').toUpperCase(),en=+x.avgOpenPrice||0;return{src:'Bitunix',coin:String(x.symbol||'').toUpperCase().replace(/USDT$/,'').slice(0,20),szi:(sd==='SHORT'||sd==='SELL'?-1:1)*q,entry:en,lev:+x.leverage||0,liq:+x.liqPrice>0?+x.liqPrice:0,upnl:+x.unrealizedPNL||0,roe:0,val:q*en,margin:+x.margin||0}}).filter(x=>x.szi&&x.entry);
+    $('#b-msg').textContent=BP.length?'':'Keine offenen Positionen bei Bitunix.'}
+  catch(e){$('#b-msg').textContent='Bitunix nicht erreichbar: '+String(e.message||e).slice(0,100)}
+  hlUI();lines();hlBox()}
 function pick(src,v){if(src==='pump'){S.src='pump';S.mint=v}else{S.src='bn';S.sym=v}saveSel();risk();load()}
 
 /* Ereignisse */
@@ -484,7 +529,10 @@ $('#pwf').onsubmit=e=>{e.preventDefault();const w=$('#p-wal').value.trim(),r=$('
   S.wallet=w;S.rpc=r;store.set('wallet',w);store.set('rpc',r);if(!w)H={};$('#p-msg').textContent=w?'Lese Wallet …':'';refreshPump()};
 $('#paf').onsubmit=async e=>{e.preventDefault();const m=$('#p-ca').value.trim();if(!okMint(m)){toast('Bitte eine gültige Token-Adresse einfügen.','');return}
   if(!S.ptoks.includes(m)){S.ptoks.push(m);store.set('ptoks',S.ptoks)}$('#p-ca').value='';await pumpInfo();wl();if(PT[m])pick('pump',m);else toast('Token gefunden? Noch keine Kursdaten bei GeckoTerminal.','')};
-$('#hlf').onsubmit=e=>{e.preventDefault();const a=$('#h-adr').value.trim();if(a&&!okHL(a)){toast('Die Adresse muss mit 0x beginnen und 42 Zeichen lang sein.','');return}S.hl=a;store.set('hl',a);$('#h-msg').textContent=a?'Lade Positionen …':'';fetchHL()};
+$('#hlf').onsubmit=e=>{e.preventDefault();const a=$('#h-adr').value.trim();if(a&&!okHL(a)){toast('Die Adresse muss mit 0x beginnen und 42 Zeichen lang sein.','');return}S.hl=a;store.set('hl',a);$('#h-msg').textContent=a?'Lade Positionen …':'';fetchHL();fetchFills()};
+$('#bxf').onsubmit=e=>{e.preventDefault();const u=$('#b-url').value.trim(),t=$('#b-tok').value.trim();if(u&&!/^https:\/\/[^\s]+$/.test(u)){toast('Die Adresse muss mit https:// beginnen.','');return}
+  S.bx={url:u,tok:t};store.set('bx',S.bx);$('#b-msg').textContent=u?'Lade Positionen …':'';fetchBX()};
+$('#b-copy').onclick=()=>{try{navigator.clipboard.writeText($('#b-code').textContent).then(()=>toast('Code kopiert.',''),()=>toast('Kopieren wurde nicht erlaubt.',''))}catch(e){toast('Kopieren wurde nicht erlaubt.','')}};
 $('#p-en-set').onclick=()=>{const v=+$('#p-en').value;if(!(v>0)||S.src!=='pump')return;S.pentry[S.mint]=v;store.set('pentry',S.pentry);lines();pos()};
 $('#p-en-now').onclick=()=>{const b=C.at(-1);if(!b||S.src!=='pump')return;S.pentry[S.mint]=b.close;store.set('pentry',S.pentry);$('#p-en').value=+b.close.toPrecision(6);lines();pos()};
 $('#p-en-del').onclick=()=>{if(S.src!=='pump')return;delete S.pentry[S.mint];store.set('pentry',S.pentry);$('#p-en').value='';lines();pos()};
@@ -503,10 +551,10 @@ new MutationObserver(theme).observe(document.documentElement,{attributes:true,at
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
 
 const rk=store.get('risk',{acc:1000,pct:1});$('#r-acc').value=rk.acc||1000;$('#r-pct').value=rk.pct||1;
-$('#h-adr').value=S.hl;$('#p-wal').value=S.wallet;$('#p-rpc').value=S.rpc;$('#i-type').innerHTML=Object.entries(COND).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+$('#h-adr').value=S.hl;$('#b-url').value=S.bx.url;$('#b-tok').value=S.bx.tok;$('#p-wal').value=S.wallet;$('#p-rpc').value=S.rpc;$('#i-type').innerHTML=Object.entries(COND).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
 tb();theme();wl();side();risk();jour();coins();pos();tab(store.get('tab','alarm'));
 (async()=>{if(S.src==='pump'||S.wallet||S.ptoks.length)await refreshPump();load()})();
-fetchHL();setInterval(fetchHL,10000);setInterval(pumpInfo,30000);setInterval(()=>{if(S.wallet)refreshPump()},90000);
+fetchHL();fetchFills();fetchBX();setInterval(fetchHL,5000);setInterval(fetchBX,5000);setInterval(fetchFills,30000);setInterval(pumpInfo,30000);setInterval(()=>{if(S.wallet)refreshPump()},90000);
 })();
 </script>
 </body></html>
