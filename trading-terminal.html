@@ -92,7 +92,7 @@ body.fs .fsx{display:block}body.fs .legend{right:240px}
   <div class="pane sub" id="p-rsi"><span class="tag">RSI 14</span><div class="cv" id="c-rsi"></div></div>
   <div class="pane sub" id="p-macd"><span class="tag">MACD 12 · 26 · 9</span><div class="cv" id="c-macd"></div></div>
   <div class="pane sub" id="p-cvd" hidden><span class="tag">CVD · Käufer minus Verkäufer</span><div class="cv" id="c-cvd"></div></div>
-  <div class="pane sub wtp" id="p-wt"><span class="tag">Wellen-Oszillator · 10 · 21 · 4 · MF 60</span><div class="cv" id="c-wt"></div></div>
+  <div class="pane sub wtp" id="p-wt"><span class="tag">Wellen-Oszillator · 10 · 21 · 4 · MF 60</span><div class="cv" id="c-wt"></div><svg class="dsvg" id="wtsvg" aria-hidden="true"></svg></div>
   <div class="pane sub" id="p-cbp" hidden><span class="tag">Coinbase Premium %</span><div class="cv" id="c-cbp"></div></div>
 </main>
 
@@ -566,6 +566,8 @@ body.tilt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 .dnr{display:grid;grid-template-columns:74px 1fr auto;gap:2px 8px;align-items:center;font-size:12.5px;padding:3px 0}.dnr i{height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}.dnr i b{display:block;height:100%;border-radius:4px}.dnr .pos{background:var(--up)}.dnr .neg{background:var(--dn)}.dnr em{font-style:normal;font-weight:600;text-align:right}.dnr small{grid-column:2/4;color:var(--mute);font-size:11px;margin-top:-2px}
 #brief-open{align-self:flex-start}
 .pane.sub.wtp{height:150px}
+.wpl{animation:wpl 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes wpl{50%{opacity:.45;transform:scale(1.25)}}
+@media(max-width:960px){.charts{height:auto!important;min-height:0!important}.pane.main{flex:none!important;height:64svh;min-height:380px}body.fs .charts{height:auto!important}body.fs .pane.main{flex:1!important;height:auto;min-height:0}}
 @media(max-width:960px){.pane.sub.wtp{height:140px}}
 #mk-smart .amp b,#mk-smart .sig b{font-family:"Geist",system-ui,sans-serif;letter-spacing:-.01em}
 .amp{display:flex;align-items:center;gap:14px;margin:6px 0 4px}.amp b{font-size:26px;font-weight:600;display:block}.amp small{color:var(--mute);font-size:13px}
@@ -583,14 +585,14 @@ const DEF=['BTC','ETH','SOL','BNB','XRP','DOGE','ADA','AVAX','LINK','SUI'];
 const BASE={BTC:95000,ETH:3500,SOL:180,BNB:650,XRP:2.2,DOGE:.3,ADA:.8,AVAX:35,LINK:20,SUI:3.5};
 const TFS=[['1m',60],['5m',300],['15m',900],['1h',3600],['4h',14400],['1d',86400],['3d',259200],['1w',604800],['1M',2592000]];
 const TFSEC=Object.fromEntries(TFS);
-const IND=[['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['bb','Bollinger'],['vol','Volumen'],['vwap','VWAP'],['st','SuperTrend'],['oi','Open Interest'],['cvd','CVD'],['cbp','Coinbase Premium'],['liqz','Liquidations-Zonen'],['opt','Options im Chart'],['cone','Erwartete Spanne'],['sess','Sessions'],['div','Divergenz-Radar'],['wt','Wellen-Oszillator'],['rsi','RSI'],['macd','MACD'],['pos','Positionen'],['whale','Wale im Chart']];
+const IND=[['ema20','EMA 20'],['ema50','EMA 50'],['ema200','EMA 200'],['bb','Bollinger'],['vol','Volumen'],['vwap','VWAP'],['st','SuperTrend'],['oi','Open Interest'],['cvd','CVD'],['cbp','Coinbase Premium'],['liqz','Liquidations-Zonen'],['opt','Options im Chart'],['div','Divergenz-Radar'],['wt','Wellen-Oszillator'],['rsi','RSI'],['macd','MACD'],['pos','Positionen'],['whale','Wale im Chart']];
 const TZ=new Date().getTimezoneOffset()*60;
 const store={get(k,d){try{const v=localStorage.getItem('tt_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tt_'+k,JSON.stringify(v))}catch(e){}}};
 const okSym=s=>/^[A-Z0-9]{2,15}$/.test(s),okMint=s=>typeof s==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
 let SYMS=store.get('list',DEF).filter(okSym);if(!SYMS.length)SYMS=DEF.slice();
 const sel=store.get('sel',{src:'bn',sym:store.get('sym','BTC')});
 const S={src:sel.src==='pump'&&okMint(sel.mint)?'pump':'bn',sym:okSym(sel.sym)?sel.sym:'BTC',mint:okMint(sel.mint)?sel.mint:null,tf:store.get('tf','1h'),
-  ind:Object.assign({ema20:true,ema50:true,ema200:false,bb:false,vol:true,rsi:true,macd:true,pos:true,whale:true,oi:false,cvd:true,cbp:false,liqz:true,opt:true,cone:true,sess:true,div:true,wt:true},store.get('ind',{})),lines:store.get('lines',{}),alerts:store.get('alerts',[]),
+  ind:Object.assign({ema20:true,ema50:true,ema200:false,bb:false,vol:true,rsi:true,macd:true,pos:true,whale:true,oi:false,cvd:true,cbp:false,liqz:true,opt:true,div:true,wt:true},store.get('ind',{})),lines:store.get('lines',{}),alerts:store.get('alerts',[]),
   ialerts:store.get('ialerts',[]),draws:store.get('draws',{}),whales:store.get('whales',[]),wtMin:store.get('wtMin',100000),lqMin:store.get('lqMin',50000),btMin:store.get('btMin',100),skin:store.get('skin','mitternacht'),autoJ:store.get('autoJ',true),calM:0,dp:null,sc:'gain',trades:store.get('trades',[]),ptoks:store.get('ptoks',[]).filter(okMint),wallet:store.get('wallet',''),rpc:store.get('rpc',''),pentry:store.get('pentry',{}),hl:store.get('hl',''),bx:Object.assign({url:'',tok:''},store.get('bx',{})),
   live:null,draw:false,hover:false};
 if(!TFSEC[S.tf])S.tf='1h';if(S.src==='bn'&&!SYMS.includes(S.sym))S.sym=SYMS[0];
@@ -642,7 +644,10 @@ const wtBg=wtC.addHistogramSeries({priceScaleId:'wbg',priceLineVisible:false,las
 const wtMF=wtC.addBaselineSeries({baseValue:{type:'price',price:0},lineWidth:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,topLineColor:'rgba(33,212,156,.9)',topFillColor1:'rgba(33,212,156,.55)',topFillColor2:'rgba(33,212,156,.04)',bottomLineColor:'rgba(255,90,120,.9)',bottomFillColor1:'rgba(255,90,120,.04)',bottomFillColor2:'rgba(255,90,120,.55)'});
 const wtSR=L(wtC,{lineWidth:1,color:'rgba(232,197,71,.75)'}),wt2=L(wtC,{lineWidth:3,color:'rgba(123,97,255,.85)'}),wt1=L(wtC,{lineWidth:2,color:'#5ec8ff',lastValueVisible:true,priceFormat:{type:'price',precision:1,minMove:.1}});
 [[60,'rgba(255,90,120,.45)'],[53,'rgba(255,90,120,.22)'],[0,'rgba(140,150,170,.35)'],[-53,'rgba(33,212,156,.22)'],[-60,'rgba(33,212,156,.45)']].forEach(([v,c])=>wt1.createPriceLine({price:v,color:c,lineWidth:1,lineStyle:v?2:0,axisLabelVisible:false}));
-let wtMN=0;function wtMarks(){if(!I.wt1||!C.length||(wtMN===C.length&&C.length))return;wtMN=C.length;const M=[],a=I.wt1,b=I.wt2;for(let i=Math.max(1,C.length-600);i<C.length;i++){if(a[i]==null||b[i]==null||a[i-1]==null||b[i-1]==null)continue;const up=a[i-1]<=b[i-1]&&a[i]>b[i],dn=a[i-1]>=b[i-1]&&a[i]<b[i];if(!up&&!dn)continue;const ext=up?b[i]<=-53:b[i]>=53;M.push({time:C[i].time,position:'inBar',color:up?(ext?'#21d49c':'rgba(33,212,156,.6)'):(ext?'#ff5a78':'rgba(255,90,120,.6)'),shape:'circle',size:ext?1.6:.7})}try{wt2.setMarkers(M)}catch(e){}}
+let wtMN=0;function wtMarks(){if(!I.wt1||!C.length||(wtMN===C.length&&C.length))return;wtMN=C.length;const M=[],a=I.wt1,b=I.wt2;for(let i=Math.max(1,C.length-600);i<C.length;i++){if(a[i]==null||b[i]==null||a[i-1]==null||b[i-1]==null)continue;const up=a[i-1]<=b[i-1]&&a[i]>b[i],dn=a[i-1]>=b[i-1]&&a[i]<b[i];if(!up&&!dn)continue;const ext=up?b[i]<=-53:b[i]>=53;M.push({i,up,ext,v:b[i]})}WTD=M;drawWT()}
+let WTD=[];function drawWT(){const svg=$('#wtsvg');if(!svg||$('#p-wt').hidden)return;const W=svg.clientWidth,H=svg.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let pw=64;try{pw=wtC.priceScale('right').width()||64}catch(e){}const ts=wtC.timeScale();
+  svg.innerHTML=`<defs><radialGradient id="wgU"><stop offset="0" stop-color="#21d49c" stop-opacity=".9"/><stop offset="1" stop-color="#21d49c" stop-opacity="0"/></radialGradient><radialGradient id="wgD"><stop offset="0" stop-color="#ff5a78" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a78" stop-opacity="0"/></radialGradient><clipPath id="wcp"><rect x="0" y="0" width="${W-pw}" height="${H}"/></clipPath></defs><g clip-path="url(#wcp)">`+WTD.map(d=>{const x=ts.logicalToCoordinate(d.i),y=wt2.priceToCoordinate(d.v);if(x==null||y==null)return'';const c=d.up?'#21d49c':'#ff5a78',g=d.up?'wgU':'wgD',R=d.ext?16:9,r=d.ext?5.5:3.5;
+    return`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}" fill="url(#${g})"${d.ext?' class="wpl"':''}/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#fff" stroke-opacity="${d.ext?.9:.5}" stroke-width="${d.ext?1.5:1}"/>`}).join('')+'</g>'}
 let rsiLines=[];
 
 function theme(){const p=PAL();ALL.forEach((c,i)=>c.applyOptions(opts(i>0)));
@@ -999,7 +1004,7 @@ function smartUI(){const el=$('#mk-smart');if(!el)return;const sig=[],add=(n,v,t
 /* Zeichnungen */
 const DT=[['h','Waagrecht'],['trend','Trendlinie'],['rect','Rechteck'],['fib','Fibonacci'],['clear','Alle löschen']];
 const FIB=[0,.236,.382,.5,.618,.786,1];
-function drawSvg(){drawLZ();drawX();const svg=$('#dsvg');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,ts=main.timeScale(),ds=(S.draws[key()]||[]).filter(d=>d.k!=='fib');
+function drawSvg(){drawLZ();drawX();drawWT();const svg=$('#dsvg');if(!svg)return;const W=svg.clientWidth,H=svg.clientHeight,ts=main.timeScale(),ds=(S.draws[key()]||[]).filter(d=>d.k!=='fib');
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=ds.map(d=>{const x1=ts.timeToCoordinate(d.a.t),x2=ts.timeToCoordinate(d.b.t),y1=cs.priceToCoordinate(d.a.p),y2=cs.priceToCoordinate(d.b.p);if([x1,x2,y1,y2].some(v=>v==null))return'';
     return d.k==='rect'?`<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" class="drr"/>`:`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="drl"/><circle cx="${x1}" cy="${y1}" r="3" class="drc"/><circle cx="${x2}" cy="${y2}" r="3" class="drc"/>`}).join('')}
@@ -1189,8 +1194,6 @@ const pxNow=()=>C.length?C[C.length-1].close:0;
 function plotBox(){const svg=$('#xsvg');let th=28,pw=64;try{th=main.timeScale().height()||28}catch(e){}try{pw=main.priceScale('right').width()||64}catch(e){}const W=svg.clientWidth,H=svg.clientHeight;return{W,H,PW:W-pw,PH:H-th}}
 function drawX(){const svg=$('#xsvg');if(!svg)return;if(!C.length){svg.innerHTML='';return}const{W,H,PW,PH}=plotBox(),ts=main.timeScale();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   let h=`<defs><clipPath id="xc"><rect x="0" y="0" width="${PW}" height="${PH}"/></clipPath></defs><g clip-path="url(#xc)">`;
-  try{if(S.ind.sess)h+=sessSvg(ts,PW,PH)}catch(e){}
-  try{if(S.ind.cone)h+=coneSvg(ts,PW,PH)}catch(e){}
   try{if(S.ind.div)h+=divSvg(ts)}catch(e){}
   try{if(PLAN.on)h+=planSvg(ts,PW)}catch(e){}
   svg.innerHTML=h+'</g>'}
