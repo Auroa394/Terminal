@@ -524,11 +524,11 @@ body.tilt::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3
 .am.up{background:var(--up);color:var(--up)}.am.dn{background:var(--dn);color:var(--dn)}.am.mid{background:#e8c547;color:#e8c547}
 .sig li{justify-content:flex-start!important;gap:10px;align-items:flex-start!important}.sd{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
 .sd.up{background:var(--up)}.sd.dn{background:var(--dn)}.sd.mid{background:color-mix(in srgb,var(--ink) 35%,transparent)}
-html:root[data-skin=obsidian]{color-scheme:dark!important;--sk1:#3a4256;--sk2:#1a1f2c;--sk3:#2b3142;--skb:#030406;--acc:#b4c0ff;--onacc:#0a0c14}html:root[data-skin=obsidian] .bgfx i{opacity:.32}</style>
+html:root[data-skin=obsidian]{color-scheme:dark!important;--sk1:#3a4256;--sk2:#1a1f2c;--sk3:#2b3142;--skb:#030406;--acc:#b4c0ff;--onacc:#0a0c14}html:root[data-skin=obsidian] .bgfx i{opacity:.32}html:root[data-style=neon] .jr .up{text-shadow:0 0 5px rgba(33,212,156,.5)}html:root[data-style=neon] .jr .dn{text-shadow:0 0 5px rgba(255,90,120,.5)}</style>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-11.80';
+const BUILD='2026-12-11.81';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
