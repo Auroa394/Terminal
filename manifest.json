@@ -1,7 +1,7 @@
 {
  "name": "Krypto Terminal",
  "short_name": "Terminal",
- "start_url": "trading-terminal.html",
+ "start_url": "./",
  "display": "standalone",
  "background_color": "#03050c",
  "theme_color": "#03050c",
