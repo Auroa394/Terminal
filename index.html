@@ -530,7 +530,7 @@ html:root[data-skin=obsidian]{color-scheme:dark!important;--sk1:#3a4256;--sk2:#1
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-12.97';
+const BUILD='2026-12-12.98';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2003,7 +2003,7 @@ const ckb=document.getElementById('clkc');if(ckb){ckb.checked=!!O.clock;ckb.onch
 
 const PX=document.createElement('div');PX.className='vpx';PX.setAttribute('aria-hidden','true');PX.innerHTML='<span class="pv"></span><span class="ps"></span>';let pxLast=NaN,pxKey='';
 const pxTick=()=>{try{const p=P();if(p&&PX.parentNode!==p)p.appendChild(PX);PX.hidden=!O.price;if(!O.price||!C.length)return;const b=C.at(-1),v=b.close,k=key()+S.tf;if(k!==pxKey){pxKey=k;pxLast=NaN}if(v===pxLast)return;
- const up=isFinite(pxLast)?v>pxLast:v>=b.open;PX.classList.toggle('up',up);PX.classList.toggle('dn',!up);if(isFinite(pxLast)){PX.classList.remove('tk');void PX.offsetWidth;PX.classList.add('tk')}pxLast=v;PX.firstChild.textContent=fmt(v);PX.lastChild.textContent=S.src==='pump'?'':(S.sym||'')}catch(e){}};
+ const up=isFinite(pxLast)?v>pxLast:v>=b.open;PX.classList.toggle('up',up);PX.classList.toggle('dn',!up);if(isFinite(pxLast)){PX.classList.remove('tk');void PX.offsetWidth;PX.classList.add('tk')}pxLast=v;PX.firstChild.textContent=fmt(v);PX.lastChild.textContent='$'}catch(e){}};
 setInterval(pxTick,120);
 const pxPos=()=>{try{if(!O.price||PX.hidden||!PX.parentNode)return;const p=PX.parentNode,H=p.clientHeight,w=PX.offsetWidth||150,h=PX.offsetHeight||32;if(!H)return;const L0=12,R0=L0+w,pad=10,lg=document.getElementById('legend');
  let top0=(document.body.classList.contains('fs')?44:40);try{if(lg&&lg.offsetParent===p&&lg.offsetHeight)top0=Math.max(top0,lg.offsetTop+lg.offsetHeight+6)}catch(e){}
