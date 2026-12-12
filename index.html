@@ -547,7 +547,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-12.129';
+const BUILD='2026-12-12.130';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2115,6 +2115,13 @@ setInterval(sync,4000);sync();stUI();})();
   ul.innerHTML=L.map(x=>{const v=x.p*x.q,b=XB[x.x]||[String(x.x||'').slice(0,4).toUpperCase(),'#9aa4b2'];return`<li class="${v>=big5&&v>1e4?'bigt':''}"><span class="${x.s?'dn':'up'}">${fmt(x.p)}</span><span>${fmt(x.q,x.q>=100?0:x.q>=1?3:5)}</span><i class="sxb" style="--x:${b[1]}">${b[0]}</i><span class="mute">${tm(x.t)}</span></li>`}).join('')||'<li class="mute">Warte auf Trades …</li>'},250);
  tick();fng();fr();setInterval(tick,8000);setInterval(fng,600000);setInterval(fr,60000);
 })();
+
+/* Auto-Rescale: läuft die letzte Kerze aus dem sichtbaren Preisbereich, Skala wieder automatisch */
+setInterval(()=>{try{if(!C||!C.length)return;const r=main.timeScale().getVisibleLogicalRange();if(!r||r.to<C.length-1.5)return;
+const ps=cs.priceScale();if(ps.options().autoScale)return;const b=C[C.length-1];
+let h=0;try{h=main.paneSize().height}catch(e){h=main.chartElement().clientHeight}if(!h)return;
+const yh=cs.priceToCoordinate(b.high),yl=cs.priceToCoordinate(b.low),pad=h*.03;
+if(yh==null||yl==null||yh<pad||yl>h-pad)ps.applyOptions({autoScale:true})}catch(e){}},600);
 })();
 </script>
 </body></html>
