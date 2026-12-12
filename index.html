@@ -547,7 +547,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-12.130';
+const BUILD='2026-12-12.131';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -1119,7 +1119,11 @@ $('#drawm').onclick=e=>{const b=e.target.closest('[data-dt]');if(!b)return;const
   if(t==='clear'){S.lines[k]=[];S.draws[k]=[];store.set('lines',S.lines);store.set('draws',S.draws);S.draw=null;$('#drawm').hidden=true;drawBtn();lines();drawSvg();return}
   S.draw=t;S.dp=null;$('#drawm').hidden=true;drawBtn();toast(t==='h'?'Tippe in den Chart, wo die Linie hin soll.':'Ersten Punkt im Chart antippen.','')};
 $('#indb').onclick=()=>{const o=$('#inds').hidden;$('#inds').hidden=!o;$('#views').hidden=!o;$('#indb').setAttribute('aria-expanded',o)};
-const fs=on=>{if(window.STREAM)on=true;document.body.classList.toggle('fs',on);requestAnimationFrame(sync)};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;let fsReq=false;
+  const fs=on=>{if(window.STREAM)on=true;document.body.classList.toggle('fs',on);requestAnimationFrame(sync);if(window.STREAM)return;
+    try{const d=document.documentElement;if(on&&!fsEl()){const r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){fsReq=true;const x=r.call(d);if(x&&x.catch)x.catch(()=>{fsReq=false})}}
+      else if(!on&&fsEl()){fsReq=false;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}};
+  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl()&&fsReq){fsReq=false;if(document.body.classList.contains('fs'))fs(false)}setTimeout(()=>requestAnimationFrame(sync),120)}));
 $('#fsb').onclick=()=>fs(true);$('#fsx').onclick=()=>fs(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fs(false)});
 $('#clear').onclick=()=>{S.lines[key()]=[];store.set('lines',S.lines);lines()};
