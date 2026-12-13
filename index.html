@@ -581,7 +581,7 @@ body.fs .vclk .vcdn{font-size:14px}
 html body .sov.soi.up{--c:#38c6ff}html body .sov.soi.dn{--c:#c084fc}html body .sov.soi b{font-size:clamp(24px,calc(var(--fw) * .06),96px)}html body .sov.soi b span{font-size:.35em;letter-spacing:.1em;color:var(--mute)}
 html body .smood,html body .tmood{--mc:#38c6ff}html body.stream .sbx.smood{min-width:170px!important;gap:4px}html body .smood b,html body .tmood b{color:var(--mc);text-shadow:0 0 12px color-mix(in srgb,var(--mc) 60%,transparent);letter-spacing:.08em}
 html body .smood i,html body .tmood i{display:block;width:110px;height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}html body .smood em,html body .tmood em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38c6ff,#3cf2b0,#ffb347,#ff4d7d);background-size:110px 100%;transition:width 1s}
-html body .smood.ext,html body .tmood.ext{animation:sevp 1s ease-in-out infinite}
+html body .smood.ext,html body .tmood.ext{animation:none!important}
 html body .tinfo .tmood{display:flex;align-items:center;gap:8px;white-space:nowrap}html body .tinfo .tmood small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}html body .tinfo .tmood b{font-size:12px}html body .tinfo .tmood i{width:70px}
 html body.stream .sbar .stk{flex:1 1 300px!important;min-width:260px}html body.stream .sbar .sbx{min-width:150px!important;padding:4px 12px!important}html body.stream .sbx.sday{min-width:205px!important}html body.stream .sbx.smood{min-width:130px!important}html body.stream .snfa{min-width:0!important;max-width:120px;font-size:10px!important;line-height:1.3;padding:0 10px!important}html body.stream .smood i{width:90px}
 @media(max-width:1500px){html body.stream:not(.vert) .sbar .sbx{min-width:128px!important;padding:4px 9px!important}html body.stream:not(.vert) .sbx.sday{min-width:185px!important}html body.stream:not(.vert) .sbx.smood{min-width:112px!important}html body.stream:not(.vert) .sbx b{font-size:15px}}
@@ -605,7 +605,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-13.155';
+const BUILD='2026-12-13.156';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
