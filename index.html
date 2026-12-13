@@ -605,7 +605,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-13.154';
+const BUILD='2026-12-13.155';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2113,7 +2113,7 @@ function flushSw(sw){delete sweep[sw.key];if(sw.usd>=thrBig()){const now=Date.no
 function trade(src,price,qty,buy){const usd=price*qty;if(!(usd>0))return;const TR0=window.TTR||(window.TTR=[]);TR0.unshift({p:price,q:qty,s:!buy,t:Date.now(),x:src});if(TR0.length>80)TR0.length=80;window.TTRv=(window.TTRv||0)+1;if(buy)bk.b+=usd;else bk.s+=usd;lastPx=price;if(!O.on||!O.big)return;
  const key=src+(buy?'b':'s'),now=Date.now(),sw=sweep[key];if(sw&&now-sw.t<200){sw.usd+=usd;sw.p=price;sw.t=now}else{if(sw)flushSw(sw);sweep[key]={src,usd,buy,p:price,t:now,key}}}
 setInterval(()=>{const now=Date.now();for(const k in sweep)if(now-sweep[k].t>=200)flushSw(sweep[k])},100);
-setInterval(()=>{const tot=bk.b+bk.s,buy=bk.b>=bk.s;bk={b:0,s:0};if(!(tot>0))return;nb++;const r=ema?tot/ema:1;window.ttVR=window.ttVR?window.ttVR*.8+r*.2:r;if(nb>5)try{sndTicks(r,buy)}catch(e){}try{TB.feed(r,buy)}catch(e){}ema=ema?ema*.96+tot*.04:tot;
+setInterval(()=>{const tot=bk.b+bk.s,buy=bk.b>=bk.s;bk={b:0,s:0};window.ttUSD=tot;if(!(tot>0))return;nb++;const r=ema?tot/ema:1;window.ttVR=window.ttVR?window.ttVR*.8+r*.2:r;if(nb>5)try{sndTicks(r,buy)}catch(e){}try{TB.feed(r,buy)}catch(e){}ema=ema?ema*.96+tot*.04:tot;
  if(O.on&&O.spike&&nb>10){const th=SENS[O.sens]||1.6;if(r>th)vfx((r-th)/(th*3.5),buy,tot,lastPx,'',false)}},1000);
 const EX=[
  ['Binance',s=>`wss://stream.binance.com:9443/ws/${s.toLowerCase()}usdt@aggTrade`,null,d=>d.e==='aggTrade'?[[+d.p,+d.q,!d.m]]:[]],
@@ -2434,9 +2434,17 @@ setInterval(sync,4000);sync();stUI();})();
  let MOOD=0,calmT=0,LQ5=[];addEventListener('ttliq',e=>{const t=e.detail||{};if(t.usd>0&&(!t.t||Date.now()-t.t<300000))LQ5.push({t:Date.now(),u:t.usd})});
  const MD=[['CALM','#38c6ff'],['ACTIVE','#3cf2b0'],['HOT','#ffb347'],['EXTREME','#ff4d7d']];
  const moodBox=document.createElement('div');if(window.STREAM){moodBox.className='sbx smood';const bar=document.querySelector('.sbar'),fg=document.getElementById('sfng');try{bar&&bar.insertBefore(moodBox,fg||null)}catch(e){}}else{moodBox.className='tmood';try{TI&&TI.appendChild(moodBox)}catch(e){}}
- setInterval(()=>{try{moodBox.hidden=!SO.mood;if(!SO.mood){window.ttCalm=false;return}const now=Date.now(),TR=window.TTR||[];let lo=Infinity,hi=0,n=0;for(const x of TR){if(now-x.t>60000)break;n++;if(x.p<lo)lo=x.p;if(x.p>hi)hi=x.p}
-  const px=hi||1,rng=n>1?(hi-lo)/px*100:0,vr=window.ttVR||1;while(LQ5.length&&now-LQ5[0].t>300000)LQ5.shift();const lq=LQ5.reduce((a,x)=>a+x.u,0);
-  const sc=Math.max(0,Math.min(100,100*(.45*Math.min(1,rng/.25)+.4*Math.min(1,Math.max(0,(vr-.5)/2.5))+.15*Math.min(1,lq/1e6))));MOOD=MOOD?MOOD*.85+sc*.15:sc;
+ const PH=[],UH=[],BG=[];let moodSym='';addEventListener('ttbig',e=>{const t=e.detail||{};if(t.usd>0&&!t.test)BG.push({t:Date.now(),u:t.usd})});
+ const cl=v=>Math.max(0,Math.min(1,v));
+ setInterval(()=>{try{moodBox.hidden=!SO.mood;if(!SO.mood){window.ttCalm=false;return}const now=Date.now(),sym=String(S.sym||'BTC').toUpperCase();if(sym!==moodSym){moodSym=sym;PH.length=0;UH.length=0;BG.length=0;MOOD=0}
+  const px=(window.TTR&&window.TTR[0]&&now-window.TTR[0].t<5000)?window.TTR[0].p:(C&&C.length?C.at(-1).close:0);if(px>0)PH.push({t:now,p:px});while(PH.length&&now-PH[0].t>300000)PH.shift();
+  UH.push(+window.ttUSD||0);if(UH.length>1800)UH.shift();while(BG.length&&now-BG[0].t>120000)BG.shift();while(LQ5.length&&now-LQ5[0].t>300000)LQ5.shift();
+  const rg=ms=>{let lo=Infinity,hi=0;for(let i=PH.length-1;i>=0&&now-PH[i].t<=ms;i--){const p=PH[i].p;if(p<lo)lo=p;if(p>hi)hi=p}return hi>0&&lo<Infinity?(hi-lo)/hi*100:0};
+  const alt=!/^(BTC|ETH)$/.test(sym)?2:1,r1=rg(60000),r5=rg(300000);const volS=Math.max(cl((r1-.04*alt)/(.32*alt)),.9*cl((r5-.12*alt)/(.85*alt)));
+  const n=UH.length,avg=n>30?UH.reduce((a,b)=>a+b,0)/n:0,cur=UH.slice(-15).reduce((a,b)=>a+b,0)/Math.min(15,n||1),volu=avg>0?cl((cur/avg-.9)/3):0;
+  const thr=/^(BTC|ETH)$/.test(sym)?1e6:2.5e5,bigS=cl(BG.reduce((a,x)=>a+x.u,0)/(thr*4)),liqS=cl(LQ5.reduce((a,x)=>a+x.u,0)/1.5e6);
+  const base=.45*volS+.25*volu+.2*bigS+.1*liqS,peak=Math.max(volS,.8*volu,bigS,.8*liqS),sc=100*Math.max(base,.85*peak);
+  MOOD=MOOD?MOOD+(sc-MOOD)*(sc>MOOD?.45:.04):sc;
   const i=MOOD<25?0:MOOD<50?1:MOOD<75?2:3,[lb,c]=MD[i];if(i===0){if(!calmT)calmT=now}else calmT=0;window.ttCalm=!!(calmT&&now-calmT>90000);
   moodBox.style.setProperty('--mc',c);moodBox.classList.toggle('ext',i===3);moodBox.innerHTML=`<small>Market mood${window.ttCalm?' · calm mode':''}</small><b>${lb}</b><i><em style="width:${Math.max(4,MOOD).toFixed(0)}%"></em></i>`}catch(e){}},1000);
  /* Tasten + Knöpfe */
