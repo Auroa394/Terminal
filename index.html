@@ -639,7 +639,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-13.198';
+const BUILD='2026-12-13.202';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -1084,7 +1084,7 @@ function drawLZ(){const svg=$('#lzsvg');if(!svg)return;if(!LZ||LZ.sym!==S.sym||!
    const lab=z=>{if(!z)return'';const y1=cs.priceToCoordinate(z.p+LZ.step/2),y2=cs.priceToCoordinate(z.p-LZ.step/2);if(y1==null||y2==null)return'';const yc=(y1+y2)/2;if(yc<TB+12||yc>PH-12)return'';return chip(`${z.long?'Long':'Short'} liq ${fmt(z.p,0)} · ${big(z.v)}`,z.long?'--dn':'--up',PW-BW-12,yc)};
    if(S.ind.liqz&&px>0){const za=strong(vis.filter(z=>z.p>px)),zb=strong(vis.filter(z=>z.p<px)),la=lab(za),lb=lab(zb);h+=la+lb;
     const tu=!la?pick(up):null,td=!lb?pick(dn):null;let ty=TB+8;if(tu){h+=chip(`↑ Short liq ${fmt(tu.p,0)}`,'--up',PW-6,ty+9);ty+=22}if(td)h+=chip(`↓ Long liq ${fmt(td.p,0)}`,'--dn',PW-6,ty+9)}}
-  if(S.ind.liqz)h+=`<text x="10" y="${PH-8}" style="fill:var(--mute);font:600 9.5px system-ui" opacity=".6">Liq · ${LZ.ex.join(' + ')} · ${LZ.g==='f'?'5m':LZ.g==='m'?'1h':'4h'} OI${LZ.t?' · '+new Date(LZ.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</text>`;
+  
   svg.innerHTML=h}
 function lastPxV(){return C.length?C[C.length-1].close:0}
 /* Smart-Money-Ampel */
@@ -2586,14 +2586,16 @@ setInterval(sync,4000);sync();stUI();})();
     const sig=[W,H,i0,i1,bs.toFixed(2),C[i1].volume,C[i1].close>=C[i1].open,yl&&yl.toFixed(1),xl&&xl.toFixed(1),x0f&&x0f.toFixed(1),base.toFixed(1),document.documentElement.dataset.theme||''].join('|');if(sig===vSig)return;vSig=sig;
     let pp={up:'#26d9a8',dn:'#ff5a78'};try{pp=PAL()}catch(e){}const cu=String(pp.up).slice(0,7),cd=String(pp.dn).slice(0,7);
     const vs=[];for(let i=i0;i<=i1;i++)vs.push(C[i].volume||0);const sv=vs.slice().sort((a,b)=>b-a),thr=sv[Math.max(0,Math.floor(sv.length*.1))]||Infinity;
-    const w=Math.max(1,bs*.74),rx=Math.min(2.5,w/3),big=w>=4;
-    let h=`<defs><linearGradient id="vgU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cu}" stop-opacity=".95"/><stop offset=".45" stop-color="${cu}" stop-opacity=".55"/><stop offset="1" stop-color="${cu}" stop-opacity=".12"/></linearGradient><linearGradient id="vgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cd}" stop-opacity=".95"/><stop offset=".45" stop-color="${cd}" stop-opacity=".55"/><stop offset="1" stop-color="${cd}" stop-opacity=".12"/></linearGradient><linearGradient id="vgS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="vgb" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+    const w=Math.max(1,bs*.7),rx=Math.min(4,w/2.4),big=w>=4;
+    const gr=(id,c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".68"/><stop offset=".5" stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="${c}" stop-opacity=".22"/></linearGradient>`;
+    let h=`<defs>${gr('vgU',cu)}${gr('vgD',cd)}<filter id="vgb" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`;
     let gl='',bd='';for(let i=i0;i<=i1;i++){const b=C[i],x=ts.timeToCoordinate(b.time);if(x==null||x-w/2>PW)continue;const y=vol.priceToCoordinate(b.volume||0);if(y==null)continue;const hh=base-y;if(hh<.6)continue;
-      const up=b.close>=b.open,g=up?'vgU':'vgD',c=up?cu:cd,xa=(x-w/2).toFixed(1),ya=y.toFixed(1),hs=hh.toFixed(1),ws=w.toFixed(1);
-      if(b.volume>=thr&&big)gl+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" rx="${rx}" fill="${c}" opacity=".45" filter="url(#vgb)"/>`;
-      bd+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" rx="${rx}" fill="url(#${g})" stroke="${c}" stroke-opacity=".6" stroke-width=".7"/>`;
-      if(big){bd+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" rx="${rx}" fill="url(#vgS)"/><rect x="${(x-w/2+1).toFixed(1)}" y="${(y+.6).toFixed(1)}" width="${Math.max(0,w-2).toFixed(1)}" height="${Math.min(1.6,hh).toFixed(1)}" rx="1" fill="#fff" opacity=".55"/>`}}
-    vsv.setAttribute('viewBox',`0 0 ${W} ${H}`);vsv.innerHTML=h+`<g>${gl}</g><g>${bd}</g>`}catch(e){}};
+      const up=b.close>=b.open,c=up?cu:cd,xa=(x-w/2).toFixed(1),ya=y.toFixed(1),hs=hh.toFixed(1),ws=w.toFixed(1),hot=b.volume>=thr;
+      if(big){gl+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" rx="${rx}" fill="none" stroke="${c}" stroke-width="${hot?2.8:2}" opacity="${hot?1:.8}"/>`;
+        bd+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" rx="${rx}" fill="url(#${up?'vgU':'vgD'})" stroke="${c}" stroke-opacity="1" stroke-width="1.4"/>`;
+        if(hh>5&&w>=7)bd+=`<rect x="${(x-w/2+2).toFixed(1)}" y="${(y+2).toFixed(1)}" width="${(w-4).toFixed(1)}" height="${(hh-3).toFixed(1)}" rx="${Math.max(0,rx-1.5).toFixed(1)}" fill="none" stroke="${c}" stroke-opacity=".4" stroke-width="1"/>`}
+      else bd+=`<rect x="${xa}" y="${ya}" width="${ws}" height="${hs}" fill="${c}" fill-opacity=".8"/>`}
+    vsv.setAttribute('viewBox',`0 0 ${W} ${H}`);vsv.innerHTML=h+`<g filter="url(#vgb)">${gl}</g><g>${bd}</g>`}catch(e){}};
   window.ttDrawVG=vgDraw;setInterval(vgDraw,400);
   wkFetch();vwFetch();setInterval(wkFetch,15*6e4);setInterval(vwFetch,6e4);setInterval(wkDraw,3000);let wkY='',wkD=0;setInterval(()=>{const d=utc0();if(symU()!==wkY||d!==wkD){wkY=symU();wkD=d;wkFetch();vwFetch()}},5000);
   /* 4 · Handelssitzungen */
