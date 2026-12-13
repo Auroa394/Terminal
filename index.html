@@ -639,7 +639,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-14.210';
+const BUILD='2026-12-14.211';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2548,14 +2548,14 @@ setInterval(sync,4000);sync();stUI();})();
     r.forEach(x=>{const hi=+x[2],lo=+x[3],v=+x[5];if(!(v>0))return;const b0=Math.floor(lo/step),b1=Math.floor(hi/step),n=b1-b0+1;for(let b=b0;b<=b1;b++)B.set(b,(B.get(b)||0)+v/n)});
     let best=null,bv=-1;B.forEach((v,b)=>{if(v>bv){bv=v;best=b}});return best==null?null:(best+.5)*step};
   /* Volumen-Profil heute (UTC) aus 5m-Kerzen, Käufer/Verkäufer getrennt */
-  let VP=null;
-  const vpOf=(k,from,y)=>{if(!k)return null;const r=k.filter(x=>+x[0]>=from);if(r.length<2)return null;const hi=Math.max(...r.map(x=>+x[2])),lo=Math.min(...r.map(x=>+x[3]));if(!(hi>lo))return null;
-    const raw=(hi-lo)/110,mg=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(f=>f*mg).find(v=>v>=raw)||raw;const B=new Map();
+  let VP=null,VPK=null;
+  const vpOf=(k,from,y,st)=>{if(!k)return null;const r=k.filter(x=>+x[0]>=from);if(r.length<2)return null;const hi=Math.max(...r.map(x=>+x[2])),lo=Math.min(...r.map(x=>+x[3]));if(!(hi>lo))return null;
+    const raw=st||(hi-lo)/110,mg=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].map(f=>f*mg).find(v=>v>=raw*.999)||raw;const B=new Map();
     r.forEach(x=>{const h=+x[2],l=+x[3],v=+x[5],bv=+x[9]||v/2;if(!(v>0))return;const b0=Math.floor(l/step),b1=Math.floor(h/step),n=b1-b0+1;for(let b=b0;b<=b1;b++){const o=B.get(b)||[0,0];o[0]+=bv/n;o[1]+=(v-bv)/n;B.set(b,o)}});
     let mx=0,pb=null;B.forEach((o,b)=>{const t=o[0]+o[1];if(t>mx){mx=t;pb=b}});return{y,step,mx,poc:pb,B:[...B.entries()]}};
   const vwFetch=async()=>{try{const y=symU(),now=new Date(),t0=utc0(),ws=t0-((now.getUTCDay()+6)%7)*864e5,ms=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1);
     const [h,m]=await Promise.all([kget(`symbol=${y}USDT&interval=1h&limit=800`),kget(`symbol=${y}USDT&interval=5m&limit=600`)]);if(!h||!h.length)return;
-    try{VP=vpOf(m,t0,y)}catch(e){}VW={y,d:m&&m.length?vwOf(m,t0):null,w:vwOf(h,ws),m:vwOf(h,ms),pd:m&&m.length?pocOf(m,t0,0.0004,t0-864e5):null,dp:m&&m.length?pocOf(m,t0,0.0004):null,wp:pocOf(h,ws,0.001)};wkDraw()}catch(e){}};
+    try{VPK={y,t0,k:(m||[]).filter(x=>+x[0]>=t0)};VP=null}catch(e){}VW={y,d:m&&m.length?vwOf(m,t0):null,w:vwOf(h,ws),m:vwOf(h,ms),pd:m&&m.length?pocOf(m,t0,0.0004,t0-864e5):null,dp:m&&m.length?pocOf(m,t0,0.0004):null,wp:pocOf(h,ws,0.001)};wkDraw()}catch(e){}};
   const LV=()=>{const L=[];if(!(S.src==='bn'))return L;const ok=o=>o&&o.y===symU();
     if(SO.wkm&&ok(WK)){L.push(['Daily Open',WK.d,'rgba(150,165,200,.75)',2,'dO'],['W Open',WK.wo,'rgba(255,196,77,.9)',2],['M Open',WK.mo,'rgba(177,140,255,.9)',2],['PW High',WK.ph,'rgba(127,178,255,.75)',3],['PW Low',WK.pl,'rgba(127,178,255,.75)',3])}
     if(SO.poc&&ok(VW)){L.push(['D POC',VW.dp,'rgba(255,224,102,.95)',0],['PD POC',VW.pd,'rgba(255,224,102,.6)',1],['W POC',VW.wp,'rgba(255,190,120,.85)',1])}
@@ -2634,13 +2634,14 @@ setInterval(sync,4000);sync();stUI();})();
   const geo=lz=>{const W=lz.clientWidth,H=lz.clientHeight;let th=28,pw=64;try{th=main.timeScale().height()||28}catch(e){}try{pw=main.priceScale('right').width()||64}catch(e){}return{W,H,PW:W-pw,PH:H-th}};
   let vpv=null,vpl=null,vpSig='';
   const vpDraw=()=>{try{const lz=document.getElementById('lzsvg');if(!lz||!lz.parentNode)return;if(!vpv||vpv.parentNode!==lz.parentNode)vpv=mkSvg('vpsvg',lz);
+    try{if(VPK&&VPK.k.length>1){const a0=cs.coordinateToPrice(100),a1=cs.coordinateToPrice(200);const ppp=Math.abs(a1-a0)/100;if(ppp>0){const raw=ppp*7,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(f=>f*mg).find(v=>v>=raw)||raw;if(!VP||VP.step!==st||VP.n!==VPK.k.length||VP.l!==VPK.k[VPK.k.length-1][4]){VP=vpOf(VPK.k,VPK.t0,VPK.y,st);if(VP){VP.n=VPK.k.length;VP.l=VPK.k[VPK.k.length-1][4]}}}}}catch(e){}
     if(!SO.vp||!VP||VP.y!==symU()||S.src!=='bn'||!C.length){if(vpSig!=='off'){vpv.innerHTML='';if(vpl)vpl.innerHTML='';vpSig='off'}return}
-    const{W,H,PW,PH}=geo(lz),PL=S.ind.vol?PH*.78:PH,MW=Math.min(120,PW*.13),gk=window.ttCK&&window.ttCK(),cu=gk?gk[0]:'#57f02b',cd=gk?gk[1]:'#f3123f';
-    const ya=cs.priceToCoordinate(VP.poc*VP.step),yb=cs.priceToCoordinate((VP.poc+1)*VP.step);const sig=[W,H,ya&&ya.toFixed(1),yb&&yb.toFixed(1),VP.mx,VP.B.length,cu].join('|');if(sig===vpSig)return;vpSig=sig;
+    const{W,H,PW,PH}=geo(lz),TOPY=(window.ttTopB||0)+(window.ttLvH||0)+4,PL=S.ind.vol?PH*.78:PH,MW=Math.min(120,PW*.13),gk=window.ttCK&&window.ttCK(),cu=gk?gk[0]:'#57f02b',cd=gk?gk[1]:'#f3123f';
+    const ya=cs.priceToCoordinate(VP.poc*VP.step),yb=cs.priceToCoordinate((VP.poc+1)*VP.step);const sig=[W,H,ya&&ya.toFixed(1),yb&&yb.toFixed(1),VP.mx,VP.B.length,VP.step,cu,TOPY].join('|');if(sig===vpSig)return;vpSig=sig;
     const tot=VP.B.reduce((a,[,o])=>a+o[0]+o[1],0),srt=VP.B.slice().sort((a,b)=>(b[1][0]+b[1][1])-(a[1][0]+a[1][1])),VA=new Set();let acc=0;for(const[b,o]of srt){if(acc>=tot*.7)break;VA.add(b);acc+=o[0]+o[1]}
     const vah=Math.max(...VA),val=Math.min(...VA),R=v=>Math.round(v);
     let h=`<defs><linearGradient id="vpU" x1="0" x2="1"><stop offset="0" stop-color="${cu}" stop-opacity=".55"/><stop offset="1" stop-color="${cu}" stop-opacity=".28"/></linearGradient><linearGradient id="vpD" x1="0" x2="1"><stop offset="0" stop-color="${cd}" stop-opacity=".3"/><stop offset="1" stop-color="${cd}" stop-opacity=".55"/></linearGradient><linearGradient id="vpBg" x1="0" x2="1"><stop offset="0" stop-color="#0a0c1e" stop-opacity=".55"/><stop offset="1" stop-color="#0a0c1e" stop-opacity="0"/></linearGradient><filter id="vpb" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>`,bars='',top=Infinity,bot=-Infinity,ln='',lab='';
-    VP.B.forEach(([b,o])=>{const y1=cs.priceToCoordinate((b+1)*VP.step),y2=cs.priceToCoordinate(b*VP.step);if(y1==null||y2==null)return;const bh=Math.abs(y2-y1),gap=bh>=4?Math.max(1,R(bh*.28)):0,t=R(Math.min(y1,y2))+Math.floor(gap/2),hh=Math.max(1,R(bh)-gap);if(t>PL||t+hh<0)return;top=Math.min(top,t);bot=Math.max(bot,t+hh);
+    VP.B.forEach(([b,o])=>{const y1=cs.priceToCoordinate((b+1)*VP.step),y2=cs.priceToCoordinate(b*VP.step);if(y1==null||y2==null)return;const bh=Math.abs(y2-y1),gap=bh>=4?Math.max(2,R(bh*.3)):0,t=R(Math.min(y1,y2))+Math.floor(gap/2),hh=Math.max(1,R(bh)-gap);if(t>PL||t<TOPY)return;top=Math.min(top,t);bot=Math.max(bot,t+hh);
       const L=Math.max(2,R((o[0]+o[1])/VP.mx*MW)),lb=R(o[0]/(o[0]+o[1])*L),isP=b===VP.poc,inV=VA.has(b),op=isP?1:inV?.9:.35,rx=Math.min(2,hh/2).toFixed(1),endC=o[0]>=o[1]?cu:cd;
       const k=(o[0]+o[1])/VP.mx,vc=isP?'#ffe066':k<.45?'#38c6ff':k<.75?'#9b7bff':'#ff6fd8';bars+=`<rect x="0" y="${t}" width="${L}" height="${hh}" rx="${rx}" fill="${vc}" opacity="${((isP?.9:.42+.45*k)*(inV||isP?1:.6)).toFixed(2)}"/>${hh>=5?`<rect x="0" y="${t}" width="${L}" height="1" fill="#fff" opacity=".22"/>`:''}`;
       if(isP){const pp=fmP(VP.poc*VP.step+VP.step/2),yy=R(t+hh/2)+.5;bars+=`<rect x="0" y="${t}" width="${L}" height="${hh}" rx="${rx}" fill="#ffe066" opacity=".3" filter="url(#vpb)"/><rect x=".5" y="${t+.5}" width="${L-1}" height="${Math.max(1,hh-1)}" rx="${rx}" fill="none" stroke="#ffe066" stroke-width="1.2"/>`;ln+=`<line x1="${L+4}" x2="${PW}" y1="${yy}" y2="${yy}" stroke="#ffe066" stroke-opacity=".5" stroke-dasharray="4 4" shape-rendering="crispEdges"/>`;lab+=`<rect x="${L+6}" y="${yy-9.5}" width="${40+pp.length*6.6}" height="18" rx="9" fill="rgba(10,12,28,.9)" stroke="#ffe066" stroke-opacity=".8"/><text x="${L+14}" y="${yy+4}" fill="#ffe066" style="font:800 11px Inter,system-ui;letter-spacing:.06em">POC <tspan fill="#fff">${pp}</tspan></text>`}
