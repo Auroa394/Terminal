@@ -639,7 +639,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-13.194';
+const BUILD='2026-12-13.195';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2512,7 +2512,7 @@ setInterval(sync,4000);sync();stUI();})();
    const x=main.timeScale().timeToCoordinate(lp.time),y=oiS.priceToCoordinate(lp.value);if(x==null||y==null){lb.hidden=true;return}
    const er=el.getBoundingClientRect(),hr=host.getBoundingClientRect(),sc=(er.width/(el.offsetWidth||er.width))||1,ox=(er.left-hr.left)/sc,oy=(er.top-hr.top)/sc;
    let pw=64;try{pw=main.priceScale('right').width()||64}catch(e){}const maxX=el.offsetWidth-pw-(lb.offsetWidth||110)-8;
-   lb.hidden=false;lb.style.left=Math.min(ox+x+10,ox+maxX)+'px';lb.style.top=(oy+y)+'px'}catch(e){}},500)}catch(e){}})();
+   let lx=x+10;try{const lc=C.length?main.timeScale().timeToCoordinate(C[C.length-1].time):null;let bs=6;try{bs=main.timeScale().options().barSpacing||6}catch(e){}if(lc!=null)lx=Math.max(lx,lc+bs*.9+14)}catch(e){}lb.hidden=false;lb.style.left=Math.min(ox+lx,ox+maxX)+'px';lb.style.top=(oy+y)+'px'}catch(e){}},500)}catch(e){}})();
  /* untere Leiste: Open Interest, nächster Termin, Volumen 1h */
  ;(()=>{try{['oib','evb','vol1'].forEach(k=>{if(SO[k]==null)SO[k]=1});
   const mk=c=>{const d=document.createElement('div');d.hidden=true;d.dataset.x3=c;return d},bx={oib:mk('oib'),evb:mk('evb'),vol1:mk('vol1')},L=Object.values(bx);
