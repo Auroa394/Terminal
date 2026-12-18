@@ -681,7 +681,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-18.273';
+const BUILD='2026-12-18.274';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -3414,6 +3414,9 @@ if(yh==null||yl==null||yh<pad||yl>h-pad)ps.applyOptions({autoScale:true})}catch(
    SV.innerHTML=h}catch(e){}},1000);
  window.ttSixTest=()=>{const N=C.length;MK.push({k:'hunt',t:C[N-3].time,p:C[N-3].low,bull:1});ev('<b>🎯 Stop hunt</b> below 44,200 <em>$1.2M longs liquidated · price back above</em>','up');SPT.push({p:C[N-1].close*1.002,side:'ask',t:Date.now(),q:60});ev('<b>🪞 Spoofing?</b> 60 BTC ask at 44,800 <em>appeared and vanished 3× in 3 min · $2.7M</em>','warn');BIG={t:C[N-5].time,h:C[N-5].high,l:C[N-5].low,r:1};ev('<b>🧊 Calm before the storm</b> 24 min unusually quiet <em>moves often follow</em>','')};
 }catch(e){}})();
+
+/* ===== Live-Pfeil auch aus dem Trade-Strom (Binance Futures), damit er nicht vom Kerzen-Websocket abhängt ===== */
+;(()=>{try{let lt=0,bnT=0;(window.ttTH||(window.ttTH=[])).push((src,p)=>{try{const n=Date.now();if(src==='Binance Futures')bnT=n;else if(n-bnT<5000||src!=='Bybit')return;if(n-lt<200||!(p>0))return;lt=n;if(RP)return;arrowTick(p)}catch(e){}})}catch(e){}})();
 
 })();
 
