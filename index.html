@@ -685,7 +685,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-28.324';
+const BUILD='2026-12-28.325';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -2221,11 +2221,13 @@ const LF=(()=>{let out=null,pre=null,fl=null,NB=null,CR=null,crs=null,nx=0,step=
   mkH('Golden Coast',120,3000,[[48,'M9'],[48,'M9'],[45,'m9'],[45,'m9'],[41,'M9'],[41,'M9'],[43,'s4'],[43,'d7']]));
  /* jede Runde etwas anders: andere Tonart, Tempo, Begleitung, Kick */
  const vary=S=>{const r=a=>a[Math.random()*a.length|0],tr=r([-3,-2,-1,0,0,1,2,3]);return Object.assign({},S,{bpm:Math.round(S.bpm*(.95+Math.random()*.1)),ch:S.ch.map(([b,ns])=>[b+tr,ns.map(n=>n+tr)]),x:S.bb?S.x:(Math.random()<.35?r(['mel','pad','arp']):S.x),kp:Math.random()<.3?r(KPS):S.kp,tone:S.hs?r(['warm','bell','rhodes']):r(['rhodes','rhodes','warm','bell','organ','guitar']),half:!S.bb&&!S.hs&&Math.random()<.25,hd:r([0,1,1,2]),lp:Math.round(S.lp*(.8+Math.random()*.4))})};
- const BARS=64,SN=[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],PEN=[0,2,4,7,9],WALK=[0,7,12,10];let si0=Math.random()*SONGS.length|0,G=vary(SONGS[si0]),SP=60/G.bpm/4,ORD=[si0];
+ const BARS=64,SN=[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],PEN=[0,2,4,7,9],WALK=[0,7,12,10];const RK='tt_lfRecent',recent=()=>{try{return JSON.parse(localStorage.getItem(RK))||[]}catch(e){return[]}},rec=n=>{try{const a=recent().filter(x=>x!==n);a.push(n);localStorage.setItem(RK,JSON.stringify(a.slice(-10)))}catch(e){}};
+ const pick0=()=>{const r=recent(),c=SONGS.map((_,i)=>i).filter(i=>!r.includes(SONGS[i].n));const a=c.length?c:SONGS.map((_,i)=>i);return a[Math.random()*a.length|0]};
+ let si0=pick0(),G=vary(SONGS[si0]),SP=60/G.bpm/4,ORD=[si0];rec(SONGS[si0].n);
  const mf=n=>440*2**((n-69)/12);
  /* Klangfarben für Akkorde: E-Piano, warm, Glocke, Orgel, Gitarre */
  const TONES={rhodes:[['sine',0,1,1],['triangle',7,.35,1],['sine',-6,.125,2]],warm:[['triangle',0,.8,1],['sine',-9,.5,1],['sine',5,.3,.5]],bell:[['sine',0,.9,1],['sine',3,.3,2],['sine',-4,.12,3]],organ:[['sine',0,.6,1],['sine',0,.3,2],['square',-3,.05,1]],guitar:[['triangle',0,.9,1],['sawtooth',4,.07,1],['sine',-5,.2,2]]};
- const nextSong=()=>{if(ORD.length<2){const last=ORD[ORD.length-1];let o=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(o[0]===last)o.push(o.shift());ORD=ORD.concat(o)}ORD.shift();si=ORD[0];G=vary(SONGS[si]);SP=60/G.bpm/4};
+ const nextSong=()=>{if(ORD.length<2){const last=ORD[ORD.length-1];let o=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(o[0]===last)o.push(o.shift());ORD=ORD.concat(o)}ORD.shift();si=ORD[0];G=vary(SONGS[si]);SP=60/G.bpm/4;rec(G.n)};
  function init(){if(out||!AC)return;out=AC.createGain();out.gain.value=0;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3400;lp.Q.value=.4;const c=AC.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=3;c.attack.value=.01;c.release.value=.25;out.connect(lp);lp.connect(c);c.connect(AC.destination);
   pre=AC.createGain();pre.gain.value=1;fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=.8;fl.frequency.value=18000;pre.connect(fl);fl.connect(out);
   const len=AC.sampleRate*.5|0;NB=AC.createBuffer(1,len,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
@@ -2274,14 +2276,14 @@ const LF=(()=>{let out=null,pre=null,fl=null,NB=null,CR=null,crs=null,nx=0,step=
  /* Eigene MP3s (lofi1..5.mp3 neben index.html): Playlist mit weicher Überblendung, sonst der eingebaute Beat */
  const TK={'lofi1.mp3':[.69,137.6],'lofi2.mp3':[.76,144.4],'lofi3.mp3':[.92,191.5],'lofi4.mp3':[.83,128.4],'lofi5.mp3':[.68,153.6]},XF=7;let TR=[];
  const MP={st:0,ord:[],cur:null,nxt:null,busy:0,bad:0,g:null};
- const mpOrd=()=>{const last=MP.cur&&MP.cur.i;let o=TR.map((_,i)=>i).sort(()=>Math.random()-.5);if(o[0]===last)o.push(o.shift());return o};
+ const mpOrd=()=>{const last=MP.cur&&MP.cur.i,r=recent();let o=TR.map((_,i)=>i).sort(()=>Math.random()-.5);o=o.filter(i=>!r.includes(TR[i][0])).concat(o.filter(i=>r.includes(TR[i][0])));if(o[0]===last)o.push(o.shift());return o};
  async function mpLoad(i){const r=await fetch(TR[i][0],{cache:'force-cache'});if(!r.ok)throw new Error('nf');const ab=await r.arrayBuffer();const b=await new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)});
   const d=b.getChannelData(0);let a=0;while(a<d.length&&Math.abs(d[a])<.002)a++;return{i,b,off:a/b.sampleRate,end:Math.min(b.duration,TR[i][2])}}
  function mpStart(x,t,fade){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=x.b;s.connect(g);g.connect(MP.g);const k=TR[x.i][1],len=x.end-x.off,N=64,up=new Float32Array(N),dn=new Float32Array(N);for(let j=0;j<N;j++){up[j]=k*Math.sin(j/(N-1)*Math.PI/2);dn[j]=k*Math.cos(j/(N-1)*Math.PI/2)}
   g.gain.setValueAtTime(fade?0:k,t);if(fade)g.gain.setValueCurveAtTime(up,t,fade);const fo=t+len-XF;if(fo>t+(fade||0)){g.gain.setValueAtTime(k,fo);g.gain.setValueCurveAtTime(dn,fo,XF)}
-  s.start(t,x.off,len+.05);x.s=s;x.gn=g;x.t0=t;x.t1=t+len;return x}
+  s.start(t,x.off,len+.05);x.s=s;rec(TR[x.i][0]);x.gn=g;x.t0=t;x.t1=t+len;return x}
  function mpStop(){[MP.cur,MP.nxt].forEach(x=>{try{x&&x.s&&(x.gn.gain.cancelScheduledValues(AC.currentTime),x.gn.gain.setTargetAtTime(0,AC.currentTime,.3),x.s.stop(AC.currentTime+1.5))}catch(e){}});MP.cur=null;MP.nxt=null;MP.st=0}
- async function mpProbe(){const f=[];let miss=0;for(let i=1;i<=40&&miss<3;i++){const n='lofi'+i+'.mp3';let ok=false;try{const r=await fetch(n,{method:'HEAD',cache:'no-store'});ok=r.ok&&!/text\/html/i.test(r.headers.get('content-type')||'')}catch(e){}if(ok){miss=0;f.push([n,(TK[n]||[.8])[0],(TK[n]||[0,900])[1]])}else miss++}TR=f;MP.none=!f.length;MP.probed=1}
+ async function mpProbe(){const f=[];let miss=0;for(let i=1;i<=40&&miss<3;i++){const n='lofi'+i+'.mp3';let ok=false;try{const r=await fetch(n,{method:'HEAD',cache:'no-store'});ok=r.ok&&!/text\/html/i.test(r.headers.get('content-type')||'')}catch(e){}if(ok){miss=0;f.push([n,(TK[n]||[.8])[0],(TK[n]||[0,900])[1]])}else miss++}TR=f;MP.none=!f.length;MP.probed=1;if(!MP.none&&Math.random()<.6&&AC){rec(G.n);nx=0;MP.genUntil=AC.currentTime+BARS*16*SP}}
  function mpTick(now){/* true = MP3-Modus aktiv */if(!MP.probed){if(!MP.probing){MP.probing=1;mpProbe().catch(()=>{MP.none=1;MP.probed=1})}return true}if(MP.none)return false;
   if(MP.genUntil){if(now<MP.genUntil)return false;MP.genUntil=0}
   if(MP.bad>=3){if(!MP.bt)MP.bt=now;if(now-MP.bt<300)return false;MP.bad=0;MP.bt=0}
