@@ -706,7 +706,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-30.347';
+const BUILD='2026-12-30.348';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -771,7 +771,8 @@ const cvdC=mk($('#c-cvd'),true),cbpC=mk($('#c-cbp'),true),wtC=mk($('#c-wt'),true
 const ALL=[main,rsiC,macdC,cvdC,cbpC,wtC];
 const cs=main.addCandlestickSeries({borderVisible:false});
 /* Stream: nur die Kerzen bestimmen die Preisachse (wie Binance), Linien/Zonen dehnen sie nicht mehr */
-['addLineSeries','addAreaSeries','addBaselineSeries','addBarSeries'].forEach(k=>{const f=main[k];if(!f)return;main[k]=function(o){o=Object.assign({},o||{});if((!o.priceScaleId||o.priceScaleId==='right')&&!o.autoscaleInfoProvider)o.autoscaleInfoProvider=orig=>window.ttSRV?null:orig();return f.call(main,o)}});
+['addLineSeries','addAreaSeries','addBaselineSeries','addBarSeries'].forEach(k=>{const f=main[k];if(!f)return;main[k]=function(o){o=Object.assign({},o||{});if((!o.priceScaleId||o.priceScaleId==='right')&&!o.autoscaleInfoProvider)o.autoscaleInfoProvider=orig=>(window.ttSRV||document.body.classList.contains('stream'))?null:orig();return f.call(main,o)}});
+{let on2=false;const VC2={c:0,h:0};setInterval(()=>{try{if(on2||window.ttSRV||!document.body.classList.contains('stream'))return;on2=true;cs.applyOptions({autoscaleInfoProvider:orig=>{const r=orig();try{if(!r||!r.priceRange)return r;const mn=r.priceRange.minValue,mx=r.priceRange.maxValue,mid=(mn+mx)/2;let h=Math.max((mx-mn)/2*1.061,mid*.002);if(!(VC2.c>0)||Math.abs(mid-VC2.c)>VC2.h*.2||h>VC2.h||h<VC2.h*.85){VC2.c=mid;VC2.h=h*1.03}const c=VC2.c,hh=Math.max(VC2.h,mx-c,c-mn);VC2.h=hh;return Object.assign({},r,{priceRange:{minValue:c-hh,maxValue:c+hh}})}catch(e){return r}}})}catch(e){}},3000)}
 cs.priceScale().applyOptions({scaleMargins:{top:.08,bottom:.22}});
 const vol=main.addHistogramSeries({priceScaleId:'vol',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
 main.priceScale('vol').applyOptions({scaleMargins:{top:.8,bottom:0}});
