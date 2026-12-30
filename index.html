@@ -685,7 +685,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-30.338';
+const BUILD='2026-12-30.340';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -3780,6 +3780,77 @@ if(yh==null||yl==null||yh<pad||yl>h-pad)ps.applyOptions({autoScale:true})}catch(
   const pl=document.createElement('div');pl.className='aggpill';pl.hidden=true;pl.innerHTML='<i></i>ALL EXCHANGES';
   setInterval(()=>{try{const lv=document.querySelector('.slive');if(!lv||!window.ttAGG||!aggOn()){pl.hidden=true;return}if(lv.nextSibling!==pl)lv.parentNode.insertBefore(pl,lv.nextSibling);pl.hidden=false}catch(e){}},1000);
  }catch(e){}})();
+
+/* v339: neuer Bitcoin-Block (Karte + Ding) und Liquidations-Wasserfall – nur im Stream */
+(()=>{try{
+ const isS=()=>document.body.classList.contains('stream');
+ const st=document.createElement('style');st.textContent=`
+ .bkc{position:absolute;z-index:31;pointer-events:none;display:flex;align-items:center;gap:14px;padding:11px 20px 11px 14px;border-radius:14px;background:rgba(18,15,10,.93);border:1.5px solid rgba(247,147,26,.85);box-shadow:0 0 30px rgba(247,147,26,.35);font-family:Inter,system-ui,sans-serif;opacity:0;transform:translateX(-60px);transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.3,1.15)}
+ .bkc.in{opacity:1;transform:none}.bkc.out{opacity:0;transform:translateX(-40px);transition:opacity .6s,transform .6s}
+ .bkc::before{content:'';position:absolute;right:100%;top:22%;width:90px;height:56%;margin-right:8px;background:repeating-linear-gradient(180deg,rgba(247,147,26,.55) 0 3px,transparent 3px 12px);-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);opacity:0;transition:opacity .3s}
+ .bkc.in::before{animation:bktr 1s ease-out both}@keyframes bktr{0%{opacity:1}100%{opacity:0}}
+ .bkc svg{width:46px;height:50px;flex:0 0 auto;animation:bkspin 1.2s ease-out both}@keyframes bkspin{0%{transform:rotate(-25deg) scale(.6)}70%{transform:rotate(6deg) scale(1.08)}100%{transform:none}}
+ .bkc .bk1{font-size:12px;font-weight:700;letter-spacing:.06em;color:#f7aa50}
+ .bkc .bk2{display:flex;align-items:baseline;gap:12px;margin:2px 0 3px}.bkc .bk2 b{font-size:28px;font-weight:800;color:#fff;letter-spacing:.01em}.bkc .bk2 span{font-size:13px;font-weight:600;color:#a0a0a8}
+ .bkc .bk3{font-size:12px;font-weight:500;color:#aaa;white-space:nowrap}
+ html body #sliq{display:none!important}
+ .lqwf{flex:1 1 0;min-height:80px;width:100%;display:block;margin-top:2px}`;document.head.appendChild(st);
+ const fN=n=>Number(n).toLocaleString('en-US');
+ /* ---------- 5: Block ---------- */
+ let lastH=0,AC2=null;
+ const ding=()=>{try{const O=window.ttVfxGet&&window.ttVfxGet();if(O&&(!O.on||!O.snd||!(O.snd.vol>0)))return;const A=window.AudioContext||window.webkitAudioContext;if(!AC2)AC2=new A();if(AC2.state==='suspended')AC2.resume();const t=AC2.currentTime+.02,g=AC2.createGain();g.connect(AC2.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+1.6);[[1318.5,1],[2637,.35],[3951,.12]].forEach(([f,a])=>{const o=AC2.createOscillator(),q=AC2.createGain();o.type='sine';o.frequency.value=f;q.gain.value=a;o.connect(q);q.connect(g);o.start(t);o.stop(t+1.7)})}catch(e){}};
+ const show=b=>{if(!isS())return;const pane=document.querySelector('.pane.main');if(!pane)return;document.querySelectorAll('.bkc').forEach(x=>x.remove());const el=document.createElement('div');el.className='bkc';
+  const ex=b.extras||{},pool=ex.pool&&ex.pool.name||'',fee=ex.medianFee,rw=ex.reward?ex.reward/1e8:3.125,mb=b.size?(b.size/1e6).toFixed(2)+' MB':'';
+  const sub=[b.tx_count?fN(b.tx_count)+' tx':'',mb,pool,fee?'~'+Math.max(1,Math.round(fee))+' sat/vB':''].filter(Boolean).join(' · ');
+  el.innerHTML=`<svg viewBox="-28 -32 56 64"><polygon points="0,-30 26,-15 0,0 -26,-15" fill="#ffbe5a"/><polygon points="-26,-15 0,0 0,30 -26,15" fill="#f7931a"/><polygon points="0,0 26,-15 26,15 0,30" fill="#c4680a"/><text x="-13" y="20" font-size="17" font-weight="800" fill="#fff" font-family="Inter,sans-serif">₿</text></svg><div><div class="bk1">NEW BITCOIN BLOCK MINED</div><div class="bk2"><b>#${fN(b.height)}</b><span>+${rw.toFixed(3)} BTC</span></div><div class="bk3">${sub}</div></div>`;
+  const W=pane.clientWidth;el.style.left=Math.round(W*.105)+'px';el.style.top=((window.ttTopB||40)+(window.ttLvH||0)+14)+'px';pane.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));ding();setTimeout(()=>el.classList.add('out'),12000);setTimeout(()=>el.remove(),13000)};
+ window.ttBlockTest=()=>show({height:878412,tx_count:3214,size:1612345,extras:{pool:{name:'Foundry USA'},medianFee:4.2,reward:317000000}});
+ const poll=async()=>{if(!isS())return;try{const r=await fetch('https://mempool.space/api/blocks/tip/height',{cache:'no-store'});if(!r.ok)return;const h=parseInt(await r.text(),10);if(!(h>800000))return;if(!lastH){lastH=h;return}if(h<=lastH)return;lastH=h;let b={height:h};try{const q=await fetch('https://mempool.space/api/v1/blocks/'+h,{cache:'no-store'});if(q.ok){const a=await q.json();if(a&&a[0]&&a[0].height===h)b=a[0]}}catch(e){}show(b)}catch(e){}};
+ setInterval(poll,25000);setTimeout(poll,3000);
+ /* ---------- 6: Liquidations-Wasserfall ---------- */
+ const BL=[];let cv=null,cx=null,W=0,H=0,dpr=1,raf=0,shake=0,casc=0,RC=[];const TOP=34;
+ const k$=v=>v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);
+ const mount=()=>{if(!isS())return false;const ul=document.getElementById('sliq');if(!ul)return false;if(cv&&cv.isConnected)return true;cv=document.createElement('canvas');cv.className='lqwf';ul.insertAdjacentElement('afterend',cv);cx=cv.getContext('2d');size();try{new ResizeObserver(()=>{size();kick()}).observe(cv)}catch(e){}return true};
+ const size=()=>{if(!cv)return;dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(50,r.width);H=Math.max(60,r.height);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)};
+ const floorY=()=>H-4;
+ const support=b=>{let y=floorY();for(const o of BL){if(o===b||!o.land||o.gone)continue;if(o.x<b.x+b.w-.5&&o.x+o.w>b.x+.5&&o.y>=b.y+b.h-1&&o.y<y)y=o.y}return y};
+ const add=(usd,long,t,quiet)=>{if(!mount())return;if(usd<500)return;const w=Math.max(10,Math.min(54,10+11*Math.log10(usd/500))),h=Math.max(6,Math.min(22,w*.48));const side=long?.34:.7,sd=.26;const land=xx=>{let y=floorY();for(const o of BL){if(o.gone||!o.land)continue;if(o.x<xx+w-.5&&o.x+o.w>xx+.5&&o.y<y)y=o.y}return y};let x=0,bestY=-1;for(let c=0;c<7;c++){let u;do{u=side+sd*(Math.random()+Math.random()+Math.random()-1.5)}while(u<0||u>1);const xx=Math.max(2,Math.min(W-w-2,u*W-w/2)),ly=land(xx)-(c<3?0:6);if(ly>bestY){bestY=ly;x=xx}}
+  const b={x,w,h,y:quiet?floorY()-h:TOP-h-Math.random()*8,vy:0,vx:0,usd,long,t,land:0,a:1};if(quiet){b.y=support(b)-h;b.land=1}BL.push(b);
+  const now=Date.now();RC.push([now,usd]);RC=RC.filter(r=>now-r[0]<60000);const s=RC.reduce((a,r)=>a+r[1],0);if(!quiet&&(s>=1500000||RC.length>=30)&&now-casc>90000){casc=now;shake=now;setTimeout(collapse,700)}
+  trim();kick()};
+ const trim=()=>{const now=Date.now();BL.forEach(b=>{if(now-b.t>3600000)b.gone=1});let top=1e9;BL.forEach(b=>{if(b.land&&!b.gone)top=Math.min(top,b.y)});if(top<TOP+12){const live=BL.filter(b=>!b.gone).sort((a,b)=>a.t-b.t);live.slice(0,Math.ceil(live.length*.2)).forEach(b=>b.gone=1)}for(let i=BL.length-1;i>=0;i--)if(BL[i].gone&&(BL[i].a<=0||!cv))BL.splice(i,1);BL.forEach(b=>{if(!b.gone)b.land=0})};
+ const collapse=()=>{BL.forEach(b=>{if(b.gone)return;b.land=0;b.vy=-(60+Math.random()*220);b.vx=(Math.random()-.5)*240});kick()};
+ let lastT=0;const step=()=>{const nw=performance.now(),dt=Math.min(.5,lastT?(nw-lastT)/1000:.016);lastT=nw;let moving=false;const sorted=BL.filter(b=>!b.gone).sort((a,b)=>b.y-a.y);for(const b of sorted){const s0=support(b);if(b.land){if(s0>b.y+b.h+.5)b.land=0;else continue}
+  b.vy=Math.min(b.vy+1100*dt,520);let ny=b.y+b.vy*dt;if(b.vx){const px=b.x;b.x+=b.vx*dt;b.vx*=Math.exp(-2.5*dt);if(b.x<2){b.x=2;b.vx=-b.vx*.5}if(b.x+b.w>W-2){b.x=W-2-b.w;b.vx=-b.vx*.5}for(const o of BL){if(o===b||o.gone||!o.land)continue;if(o.x<b.x+b.w&&o.x+o.w>b.x&&o.y<ny+b.h&&o.y+o.h>ny){b.x=px;b.vx=0;break}}if(Math.abs(b.vx)<4)b.vx=0}
+  if(b.vy>0){const s=Math.min(s0,support(b));if(ny+b.h>=s){ny=s-b.h;b.vy=0;if(!b.vx)b.land=1}}b.y=ny;moving=true}
+  BL.forEach(b=>{if(b.gone){b.a-=dt*1.6;moving=true}});for(let i=BL.length-1;i>=0;i--)if(BL[i].gone&&BL[i].a<=0)BL.splice(i,1);if(!moving)lastT=0;return moving};
+ const rr=(x,y,w,h,r)=>{cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()};
+ const draw=()=>{if(!cx)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const now=Date.now();let ox=0;if(now-shake<700)ox=Math.sin(now/22)*3*(1-(now-shake)/700);
+  cx.font='600 11px Inter,system-ui,sans-serif';cx.textBaseline='top';cx.fillStyle='rgba(160,160,172,.9)';cx.fillText('LIQ WATERFALL · 1H',2,1);cx.fillStyle='#f03c46';cx.fillText('■ Longs',2,16);cx.fillStyle='#28c86e';cx.fillText('■ Shorts',58,16);
+  if(now-casc<20000){const bw=96,bx=W-bw-1;cx.globalAlpha=.75+.25*Math.sin(now/180);cx.fillStyle='rgba(130,20,26,.95)';rr(bx,0,bw,19,9.5);cx.fill();cx.fillStyle='#ff8080';cx.font='800 11px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText('⚠ CASCADE',bx+bw/2,4);cx.textAlign='left';cx.globalAlpha=1}
+  cx.fillStyle='rgba(90,90,104,.8)';cx.fillRect(0,floorY()+1,W,2);
+  const live=BL.filter(b=>!b.gone||b.a>0);if(!live.length){cx.fillStyle='rgba(160,160,172,.45)';cx.font='500 11px Inter,system-ui,sans-serif';cx.textAlign='center';cx.fillText('Waiting for liquidations …',W/2,H/2);cx.textAlign='left'}
+  for(const b of live){cx.globalAlpha=Math.max(0,b.a);if(!b.land&&b.vy>1){cx.strokeStyle=b.long?'rgba(255,90,90,.35)':'rgba(60,220,120,.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(b.x+b.w/2+ox,b.y-2);cx.lineTo(b.x+b.w/2+ox,b.y-2-Math.min(18,b.vy*3));cx.stroke()}cx.fillStyle=b.long?'#f03c46':'#28c86e';rr(b.x+ox+.5,b.y+.5,b.w-1,b.h-1.5,Math.min(2.5,b.h/3));cx.fill();
+   if(b.usd>=50000&&b.h>=10){const tx=k$(b.usd);cx.font='800 9.5px Inter,system-ui,sans-serif';const tw=cx.measureText(tx).width;if(tw<b.w-3){cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(tx,b.x+b.w/2+ox,b.y+(b.h-1)/2-5);cx.textAlign='left'}}}
+  cx.globalAlpha=1};
+ const loop=()=>{raf=0;const m=step();draw();if(m||Date.now()-shake<700)raf=requestAnimationFrame(loop)};
+ const kick=()=>{if(!raf&&cx)raf=requestAnimationFrame(loop)};
+ let seenT=0;addEventListener('ttliq',e=>{try{const d=e.detail||{};const old=Date.now()-(+d.t||Date.now())>120000;add(+d.usd||0,!!d.long,+d.t||Date.now(),old)}catch(_){}});
+ window.ttLiqTest=(n=1,usd)=>{for(let i=0;i<n;i++)setTimeout(()=>add(usd||Math.round(800*Math.pow(10,Math.random()*2.6)),Math.random()<.65,Date.now(),0),i*120)};
+ setInterval(()=>{if(mount()){trim();kick();draw()}},15000);setInterval(()=>{if(cx&&Date.now()-casc<21000)draw()},250);setTimeout(mount,1500);
+}catch(e){}})();
+
+/* v340: Hook-Banner – erklaert Neuen sofort, was sie sehen (nur Stream) */
+(()=>{try{
+ const st=document.createElement('style');st.textContent=`.hkb{position:absolute;z-index:8;pointer-events:none;height:38px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 22px 0 16px;border-radius:20px;border:2px solid transparent;background:linear-gradient(#0c0c12,#0c0c12) padding-box,linear-gradient(90deg,#00e5c8,#785aff,#ff46aa,#00e5c8,#785aff,#ff46aa,#00e5c8) border-box;background-size:100% 100%,300% 100%;animation:hkbg 9s linear infinite;box-shadow:0 0 22px rgba(120,90,255,.35),0 0 10px rgba(0,229,200,.2);font:600 17px/1 Inter,system-ui,sans-serif;color:#f0f0f5;white-space:nowrap;transition:opacity .5s}
+ @keyframes hkbg{to{background-position:0 0,150% 0}}.hkb>i{width:10px;height:10px;border-radius:50%;background:#ff3c46;flex:0 0 auto;box-shadow:0 0 8px #ff3c46;animation:hkp 1.4s ease-in-out infinite}@keyframes hkp{50%{opacity:.3}}
+ .hkb .hkc{display:inline-block;width:2px;height:18px;background:#00e5c8;margin-left:3px;vertical-align:-3px;animation:hkp .8s steps(1) infinite}.hkb.hk0{opacity:0}`;document.head.appendChild(st);
+ const M=['Every Bitcoin trade from all major exchanges — live 24/7','🐋 Whale trades pop up as bubbles on the chart','💥 Liquidations fall into the waterfall →','₿ Next Bitcoin block could drop any second'];
+ let el=null,tx=null,mi=0,ci=0,ph=0,tm=0;
+ const place=()=>{const pane=document.querySelector('.pane.main');if(!pane||!document.body.classList.contains('stream')){if(el)el.hidden=true;return}if(!el){el=document.createElement('div');el.className='hkb';el.innerHTML='<i></i><span><b style="font-weight:600"></b><span class="hkc"></span></span>';tx=el.querySelector('b')}if(el.parentNode!==pane)pane.appendChild(el);el.hidden=!!pane.querySelector('.hlban');const W=pane.clientWidth;el.style.top=((window.ttTopB||40)+(window.ttLvH||0)+14)+'px';let l=Math.round(W*.41);const w=el.offsetWidth||640;if(l+w>W-96)l=Math.max(Math.round(W*.36),W-96-w);el.style.left=l+'px'};
+ const tick=()=>{if(!el){place();return}const s=M[mi];if(ph===0){ci++;tx.textContent=s.slice(0,ci);if(ci>=s.length){ph=1;tm=Date.now()}}else if(ph===1){if(Date.now()-tm>7000){ph=2;el.classList.add('hk0');tm=Date.now()}}else if(Date.now()-tm>600){mi=(mi+1)%M.length;ci=0;tx.textContent='';el.classList.remove('hk0');ph=0}};
+ setInterval(place,1000);setInterval(()=>{try{tick()}catch(e){}},32);
+}catch(e){}})();
 
 })();
 
