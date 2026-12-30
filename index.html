@@ -706,7 +706,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2026-12-30.348';
+const BUILD='2026-12-30.349';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -3124,7 +3124,7 @@ setInterval(sync,4000);sync();stUI();})();
  /* Obere Zeile (Logo, Timeframes, Kurs, Uhr, Knöpfe) für Kerzen sperren */
  let tmLast=-1;setInterval(()=>{try{if(document.body.classList.contains('vert'))return;const pane=document.querySelector('.pane.main');if(!pane)return;const H=pane.clientHeight;if(!H)return;let b=0;
   pane.querySelectorAll('.sbrand,.ftf,.vpx,.vclk,#expb,#posb,#fsb,#fsx').forEach(e=>{try{if(!e.offsetParent||e.hidden)return;const r=e.getBoundingClientRect(),pr=pane.getBoundingClientRect(),sc=(pr.height/H)||1,t=(r.top-pr.top)/sc,bt=(r.bottom-pr.top)/sc;if(t<70&&bt>b&&bt<140)b=bt}catch(x){}});
-  let ph=H;try{ph=main.paneSize().height||H}catch(x){}let cb=0;if(document.body.classList.contains('stream'))pane.querySelectorAll('.vclk').forEach(e=>{try{if(!e.offsetParent&&!(e.getBoundingClientRect().width>0))return;const r=e.getBoundingClientRect(),pr=pane.getBoundingClientRect(),sc=(pr.height/H)||1;cb=Math.max(cb,(r.bottom-pr.top)/sc)}catch(x){}});const m=Math.max(.07,Math.min(.42,Math.max(b+(window.ttLvH||0)+22,cb+18)/ph));if(Math.abs(m-tmLast)>.005){tmLast=m;cs.priceScale().applyOptions({scaleMargins:{top:m,bottom:.2}})}
+  let ph=H;try{ph=main.paneSize().height||H}catch(x){}let cb=0;if(document.body.classList.contains('stream'))pane.querySelectorAll('.vclk').forEach(e=>{try{if(!e.offsetParent&&!(e.getBoundingClientRect().width>0))return;const r=e.getBoundingClientRect(),pr=pane.getBoundingClientRect(),sc=(pr.height/H)||1;cb=Math.max(cb,(r.bottom-pr.top)/sc)}catch(x){}});let m=Math.max(.07,Math.min(.42,Math.max(b+(window.ttLvH||0)+22,cb+18)/ph));if(document.body.classList.contains('stream'))m=Math.max(m,.22);if(Math.abs(m-tmLast)>.005){tmLast=m;cs.priceScale().applyOptions({scaleMargins:{top:m,bottom:.2}})}
   let tf=pane.querySelector(':scope>.topfade');if(!tf){tf=document.createElement('div');tf.className='topfade';pane.appendChild(tf)}tf.style.height=Math.round(b+16)+'px';window.ttTopB=b;
  }catch(e){}},1000);
  /* 4 · Spot vs Futures: wer treibt den Kurs? */
@@ -3937,6 +3937,8 @@ if(yh==null||yl==null||yh<pad||yl>h-pad)ps.applyOptions({autoScale:true})}catch(
 
 }catch(e){}})();
 
+/* v349: Versionsnummer im Stream */
+(()=>{try{setInterval(()=>{if(!document.body.classList.contains('stream'))return;let e=document.getElementById('bldtag');if(!e){e=document.createElement('div');e.id='bldtag';e.style.cssText='position:fixed;left:6px;bottom:3px;z-index:99;font:600 9px/1 Inter,system-ui,sans-serif;color:rgba(200,205,225,.35);pointer-events:none';document.body.appendChild(e)}const b=(typeof BUILD!=='undefined'?BUILD:'');const t='v'+String(b).split('.').pop();if(e.textContent!==t)e.textContent=t},3000)}catch(e){}})();
 })();
 
 
