@@ -707,7 +707,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search);if(window.STRE
   try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tn(m.target);else if(m.type==='attributes')ta(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT})}catch(e){}};
  if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 /* Diagnose: Verbindungen und Fehler */
-const BUILD='2027-01-01.365';
+const BUILD='2027-01-01.366';
 const SRCN=[[/api\.binance\.com|data-api\.binance\.vision/,'Binance Spot'],[/fapi\.binance\.com/,'Binance Futures'],[/stream\.binance\.com|data-stream\.binance\.vision/,'Binance Live'],[/fstream\.binance\.com/,'Binance Liquidationen'],[/api\.bybit\.com/,'Bybit'],[/okx\.com/,'OKX'],[/stats-data\.hyperliquid/,'Hyperliquid Bestenliste'],[/hyperliquid\.xyz/,'Hyperliquid'],[/deribit\.com/,'Deribit'],[/coinbase\.com/,'Coinbase'],[/llama\.fi/,'DefiLlama'],[/alternative\.me/,'Fear & Greed'],[/geckoterminal/,'GeckoTerminal'],[/mempool\.space/,'mempool.space'],[/workers\.dev/,'Dein Worker'],[/helius|solana|rpc/,'Solana RPC']];
 const DIAG={},ERRS=[];
 function srcName(u){u=String(u);for(const[r,n]of SRCN)if(r.test(u))return n;return null}
@@ -3569,12 +3569,15 @@ if(yh==null||yl==null||yh<pad||yl>h-pad)ps.applyOptions({autoScale:true})}catch(
    const draw=()=>{try{const p=document.querySelector('.pane.main');if(!p||!document.body.classList.contains('stream')||!cs||!main||!C.length){if(cv.parentNode)cv.remove();return}
     if(cv.parentNode!==p)p.insertBefore(cv,p.firstChild);const w0=p.clientWidth,h0=p.clientHeight;dpr=Math.min(2,devicePixelRatio||1);if(w0!==W||h0!==H){W=w0;H=h0;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'}
     cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const ts=main.timeScale(),vis=[];let pw=70;try{pw=main.priceScale('right').width()||70}catch(_){}
-    for(const [t,pr,usd,b] of WP){const i=bi(t/1000-TZ);if(i<0)continue;const x=ts.timeToCoordinate(C[i].time);if(x==null||x<0||x>W-pw)continue;const y=cs.priceToCoordinate(pr);if(y==null||y<10||y>H*.74)continue;vis.push({x:x+9,y,usd,b})}
-    vis.sort((a,b)=>b.usd-a.usd);const top=[];for(const q of vis){q.s=Math.max(6,Math.min(16,7+5*Math.log10(q.usd/1e6)));if(top.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<(o.s+q.s)*.75))continue;top.push(q);if(top.length>=40)break}const LB=[];top.slice(0,3).forEach(q=>{if(!LB.some(y=>Math.abs(y-q.y)<14)){LB.push(q.y);q.lb=1}});
-    for(let j=top.length-1;j>=0;j--){const q=top[j],s=q.s,col=q.b?'60,235,130':'255,70,90',a=.42+.25*Math.min(1,s/16);
-     cx.fillStyle=`rgba(${col},${a.toFixed(2)})`;cx.shadowColor=`rgba(${col},.6)`;cx.shadowBlur=6;cx.beginPath();cx.ellipse(q.x,q.y+s*.18,s*.55,s*.42,0,0,7);cx.fill();
+    /* v366: pro Kerze und Seite eine Pfote (Summe), Kauf ueber dem Hoch, Verkauf unter dem Tief; Groesse nach Kerzenabstand */
+    const AG={};for(const [t,pr,usd,b] of WP){const i=bi(t/1000-TZ);if(i<0)continue;const k=i+'|'+b;(AG[k]||(AG[k]={i,b,usd:0})).usd+=usd}
+    let bs=8;try{bs=ts.options().barSpacing||8}catch(_){}const smax=Math.max(4.5,Math.min(14,bs*.42));
+    for(const g of Object.values(AG)){const c=C[g.i];const x=ts.timeToCoordinate(c.time);if(x==null||x<0||x>W-pw)continue;const s=Math.max(4,Math.min(smax,smax*(.62+.28*Math.log10(Math.max(1,g.usd/1e6)))));const yw=cs.priceToCoordinate(g.b?c.high:c.low);if(yw==null)continue;const y=g.b?yw-s*.6-6:yw+s*1.05+6;if(y<10||y>H*.74)continue;vis.push({x,y,usd:g.usd,b:g.b,s})}
+    vis.sort((a,b)=>b.usd-a.usd);const top=vis.slice(0,60);const LB=[];top.slice(0,3).forEach(q=>{if(!LB.some(o=>Math.abs(o.x-q.x)<60&&Math.abs(o.y-q.y)<18)){LB.push(q);q.lb=1}});
+    for(let j=top.length-1;j>=0;j--){const q=top[j],s=q.s,col=q.b?'60,235,130':'255,70,90',a=.55+.3*Math.min(1,s/14);
+     cx.fillStyle=`rgba(${col},${a.toFixed(2)})`;cx.shadowColor=`rgba(${col},.6)`;cx.shadowBlur=5;cx.beginPath();cx.ellipse(q.x,q.y+s*.18,s*.55,s*.42,0,0,7);cx.fill();
      for(const [dx,dy] of [[-.62,-.55],[-.22,-.85],[.22,-.85],[.62,-.55]]){cx.beginPath();cx.arc(q.x+dx*s,q.y+dy*s,s*.2,0,7);cx.fill()}cx.shadowBlur=0;
-     if(q.lb){cx.font='800 11px AuFira,Inter,system-ui,sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineWidth=3;cx.strokeStyle='rgba(8,10,18,.9)';const tx=k$(q.usd);cx.strokeText(tx,q.x+s*.8+3,q.y);cx.fillStyle=`rgb(${col})`;cx.fillText(tx,q.x+s*.8+3,q.y)}}}catch(e){}};
+     if(q.lb){cx.font='800 11px AuFira,Inter,system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=3;cx.strokeStyle='rgba(8,10,18,.9)';const tx=k$(q.usd),ty=q.b?q.y-s*1.05-9:q.y+s*.6+10;cx.strokeText(tx,q.x,ty);cx.fillStyle=`rgb(${col})`;cx.fillText(tx,q.x,ty)}}}catch(e){}};
    window.ttPawTest=()=>{const L=C.slice(-60);for(let i=0;i<14;i++){const c=L[Math.floor(Math.random()*L.length)];WP.push([(c.time+TZ)*1000+5000,+(c.low+(c.high-c.low)*Math.random()).toFixed(1),Math.round(1e6*Math.pow(10,Math.random()*.8)),Math.random()<.5?1:0])}};
    setInterval(draw,500)})()}catch(e){}
  window.ttSixTest=()=>{const N=C.length;MK.push({k:'hunt',t:C[N-3].time,p:C[N-3].low,bull:1});ev('<b>🎯 Stop hunt</b> below 44,200 <em>$1.2M longs liquidated · price back above</em>','up');SPT.push({p:C[N-1].close*1.002,side:'ask',t:Date.now(),q:60});ev('<b>🪞 Spoofing?</b> 60 BTC ask at 44,800 <em>appeared and vanished 3× in 3 min · $2.7M</em>','warn');BIG={t:C[N-5].time,h:C[N-5].high,l:C[N-5].low,r:1};ev('<b>🧊 Calm before the storm</b> 24 min unusually quiet <em>moves often follow</em>','')};
